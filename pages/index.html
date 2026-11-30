@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transparência de TIC · UFC</title>
+<meta name="description" content="Painel público para acompanhar os pedidos de Tecnologia da Informação e Comunicação da UFC, com filtros e simulação de corte orçamentário.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2433'/%3E%3Cpath d='M8 23V15M14 23V10M20 23v-6M26 23V8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@observablehq/inspector@5.0.1/dist/inspector.css">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-interno">
+    <a class="marca" href="#inicio">
+      <span class="marca-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 19v-6M10 19V8M15 19v-4M20 19V5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      </span>
+      Transparência de TIC
+    </a>
+    <nav class="menu" aria-label="Seções">
+      <a href="#inicio">Início</a>
+      <a href="#painel">Filtros e corte</a>
+      <a href="#barras">Barras</a>
+      <a href="#linhas">Linhas</a>
+      <a href="#dispersao">Dispersão</a>
+      <a href="#treemap">Treemap</a>
+      <a href="#mapa">Mapa</a>
+    </nav>
+    <a class="chip-cenario" id="chip-cenario" href="#painel" title="Ir para os filtros e a simulação de corte">
+      <span class="chip-ponto"></span><span id="chip-texto">carregando dados…</span>
+    </a>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- ===================== SEÇÃO 01 · INFORMAÇÕES INICIAIS ===================== -->
+  <section id="inicio" class="secao hero">
+    <div class="hero-texto">
+      <p class="sobretitulo">Seção 01 // Informações iniciais</p>
+      <h1>Transparência de TIC</h1>
+      <p class="lead">
+        Painel público para acompanhamento dos pedidos de Tecnologia da Informação e Comunicação da UFC.
+        Explore os pedidos por solução e classe, a evolução ano a ano, o custo por unidade, a proporção entre
+        unidades e a distribuição geográfica pelos campi — e <strong>simule um corte orçamentário</strong> para
+        ver o efeito em todas as visualizações ao mesmo tempo.
+      </p>
+    </div>
+    <aside class="cartao-fonte">
+      <p class="rotulo-mono">Resumo da fonte</p>
+      <p>Pedidos de TIC das unidades da UFC consolidados a partir do levantamento geral de demandas
+        (<span id="fonte-periodo">—</span>).</p>
+      <dl>
+        <div><dt>Registros na base</dt><dd class="mono" id="fonte-registros">—</dd></div>
+        <div><dt>Dados</dt><dd class="mono"><a href="dados/pedidos_ufc_limpo.csv" download>CSV ↓</a></dd></div>
+        <div id="fonte-observable" hidden><dt>Notebook</dt><dd class="mono"><a target="_blank" rel="noopener">Observable ↗</a></dd></div>
+      </dl>
+    </aside>
+
+    <div class="kpis" aria-live="polite">
+      <article class="kpi">
+        <h3>Orçamento TIC <span class="kpi-tag" id="kpi-valor-tag" hidden>após corte</span></h3>
+        <p class="kpi-valor" id="kpi-valor">—</p>
+        <p class="kpi-sub" id="kpi-valor-sub">Valor pedido nos filtros atuais</p>
+      </article>
+      <article class="kpi">
+        <h3>Unidades solicitantes</h3>
+        <p class="kpi-valor" id="kpi-unidades">—</p>
+        <p class="kpi-sub" id="kpi-unidades-sub">&nbsp;</p>
+      </article>
+      <article class="kpi">
+        <h3>Demanda consolidada</h3>
+        <p class="kpi-valor" id="kpi-demanda">—</p>
+        <p class="kpi-sub" id="kpi-demanda-sub">&nbsp;</p>
+      </article>
+      <article class="kpi kpi-corte" id="kpi-corte-cartao">
+        <h3>Percentual de corte</h3>
+        <p class="kpi-valor" id="kpi-corte">—</p>
+        <p class="kpi-sub" id="kpi-corte-sub">&nbsp;</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <!-- ===================== SEÇÃO 02 · PAINEL DE CONTROLE ===================== -->
+    <aside id="painel" class="painel" aria-label="Filtros e simulação de corte">
+      <div class="painel-rolagem">
+        <p class="sobretitulo">Seção 02 // Painel de controle</p>
+        <h2 class="painel-titulo">Filtros e simulação</h2>
+        <p class="painel-ajuda">Tudo o que você muda aqui vale para <strong>todas</strong> as visualizações da página.</p>
+
+        <section class="bloco bloco-corte" aria-labelledby="t-corte">
+          <div class="bloco-cabeca">
+            <span class="bloco-icone" aria-hidden="true">✂</span>
+            <h3 id="t-corte">Simulação de corte orçamentário</h3>
+          </div>
+          <p class="bloco-ajuda">Escolha quanto do valor pedido seria cortado. Os gráficos passam a mostrar o cenário após o corte.</p>
+          <div class="atalhos" role="group" aria-label="Percentuais prontos">
+            <button type="button" data-corte="0">Sem corte</button>
+            <button type="button" data-corte="10">10%</button>
+            <button type="button" data-corte="25">25%</button>
+            <button type="button" data-corte="50">50%</button>
+          </div>
+          <div class="celula" data-celula="viewof corte"></div>
+          <div class="medidor" id="medidor" aria-hidden="true">
+            <div class="medidor-linha"><span>Antes</span><span class="mono" id="medidor-antes">—</span></div>
+            <div class="medidor-trilho"><div class="medidor-barra" id="medidor-barra"></div></div>
+            <div class="medidor-linha"><span>Depois</span><span class="mono" id="medidor-depois">—</span></div>
+          </div>
+          <div class="celula resumo-corte" data-celula="resumoCorte"></div>
+        </section>
+
+        <section class="bloco" aria-labelledby="t-filtros">
+          <div class="bloco-cabeca">
+            <span class="bloco-icone" aria-hidden="true">⚲</span>
+            <h3 id="t-filtros">Filtros</h3>
+            <span class="contador" id="contador-filtros" hidden></span>
+          </div>
+          <div class="celula" data-celula="viewof filtros"></div>
+        </section>
+
+        <section class="bloco" aria-labelledby="t-selecao">
+          <div class="bloco-cabeca">
+            <span class="bloco-icone" aria-hidden="true">☝</span>
+            <h3 id="t-selecao">Seleção por clique</h3>
+          </div>
+          <div class="celula" data-celula="viewof selecao"></div>
+        </section>
+      </div>
+    </aside>
+
+    <div class="conteudo">
+      <!-- mede a largura útil dos cartões: os gráficos do notebook são desenhados com essa largura -->
+      <div class="cartao medida" aria-hidden="true"><div class="largura-ref"></div></div>
+
+      <!-- ===================== SEÇÃO 03 · BARRAS ===================== -->
+      <section id="barras" class="secao">
+        <div class="secao-cabeca">
+          <div>
+            <p class="sobretitulo">Seção 03 // Gráfico de barras</p>
+            <h2>Pedidos de TIC por solução e classe</h2>
+          </div>
+          <a class="link-observable" data-celula-link="graficoBarras" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
+        </div>
+        <div class="cartao">
+          <div class="controles celula" data-celula="viewof opBarras"></div>
+          <div class="celula grafico" data-celula="graficoBarras"></div>
+        </div>
+        <div class="explicacao">
+          <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Como ler a distribuição</h3></div>
+          <p>Cada barra é uma solução (ou classe de material) e o comprimento é a medida escolhida: número de pedidos,
+            quantidade de itens ou valor em reais. São mostradas só as mais pedidas, até o limite escolhido.
+            <strong>Clique em uma barra</strong> para filtrar as demais visualizações por ela; clique de novo para desfazer.
+            Com um corte simulado, as barras encolhem conforme o critério do corte.</p>
+        </div>
+      </section>
+
+      <!-- ===================== SEÇÃO 04 · LINHAS ===================== -->
+      <section id="linhas" class="secao">
+        <div class="secao-cabeca">
+          <div>
+            <p class="sobretitulo">Seção 04 // Gráfico de linhas</p>
+            <h2>Evolução dos pedidos por ano</h2>
+          </div>
+          <a class="link-observable" data-celula-link="graficoLinhas" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
+        </div>
+        <div class="cartao">
+          <div class="controles celula" data-celula="viewof dividirLinhas"></div>
+          <div class="celula grafico" data-celula="graficoLinhas"></div>
+        </div>
+        <div class="explicacao">
+          <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Tendência ano a ano</h3></div>
+          <p>O painel de cima mostra o valor pedido e o de baixo a quantidade de itens solicitados em cada ano.
+            Divida as linhas por tipo de unidade ou por grupo para comparar quem puxa a demanda. Os anos exibidos
+            seguem o filtro de anos do painel de controle.</p>
+        </div>
+      </section>
+
+      <!-- ===================== SEÇÃO 05 · DISPERSÃO ===================== -->
+      <section id="dispersao" class="secao">
+        <div class="secao-cabeca">
+          <div>
+            <p class="sobretitulo">Seção 05 // Gráfico de dispersão</p>
+            <h2>Itens e custo por unidade</h2>
+          </div>
+          <a class="link-observable" data-celula-link="graficoDispersao" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
+        </div>
+        <div class="cartao">
+          <div class="controles celula" data-celula="viewof opScatter"></div>
+          <div class="celula grafico" data-celula="graficoDispersao"></div>
+        </div>
+        <div class="explicacao">
+          <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Quem pede mais e quanto custa</h3></div>
+          <p>Cada ponto é uma unidade da UFC. A posição horizontal é a quantidade de itens solicitados, a vertical é o
+            valor total ou o custo médio por item, o tamanho é o número de pedidos e a cor é o tipo de unidade.
+            <strong>Clique em um ponto</strong> para selecionar a unidade nas outras visualizações.</p>
+        </div>
+      </section>
+
+      <!-- ===================== SEÇÃO 06 · TREEMAP ===================== -->
+      <section id="treemap" class="secao">
+        <div class="secao-cabeca">
+          <div>
+            <p class="sobretitulo">Seção 06 // Gráfico treemap</p>
+            <h2>Composição dos itens por unidade</h2>
+          </div>
+          <span class="selo mono">Área = itens solicitados</span>
+          <a class="link-observable" data-celula-link="graficoTreemap" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
+        </div>
+        <div class="cartao">
+          <div class="celula grafico" data-celula="graficoTreemap"></div>
+        </div>
+        <div class="explicacao">
+          <div><p class="rotulo-mono">Explicação do treemap</p><h3>Hierarquia dos blocos</h3></div>
+          <p>Os blocos são agrupados por tipo de unidade (acadêmica, campus do interior e administrativa) e a área de cada
+            bloco é proporcional aos itens que a unidade solicitou. Uma unidade selecionada fica em destaque, sem esconder
+            as outras, para manter a proporção visível. Clique em um bloco para selecionar a unidade.</p>
+        </div>
+      </section>
+
+      <!-- ===================== SEÇÃO 07 · MAPA ===================== -->
+      <section id="mapa" class="secao">
+        <div class="secao-cabeca">
+          <div>
+            <p class="sobretitulo">Seção 07 // Mapa</p>
+            <h2>Mapa de distribuição pelos campi</h2>
+          </div>
+          <a class="link-observable" data-celula-link="mapaUFC" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
+        </div>
+        <div class="cartao">
+          <div class="celula grafico" data-celula="mapaUFC"></div>
+        </div>
+        <div class="explicacao explicacao-md">
+          <div><p class="rotulo-mono">Explicação do mapa</p><h3>Cobertura por município e bairro</h3></div>
+          <div class="celula" data-celula="#mapaIntro"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="rodape-interno">
+    <span class="mono">Transparência de TIC · UFC</span>
+    <span class="mono estado" id="estado">carregando…</span>
+  </div>
+  <pre id="erros"></pre>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

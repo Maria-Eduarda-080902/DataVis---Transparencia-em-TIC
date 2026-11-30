@@ -1,0 +1,430 @@
+{
+  "descricao": "Campi e unidades da Universidade Federal do Ceará, com o local de cada uma. Feito para ser cruzado com os mapas em geojsons/.",
+  "chaves": {
+    "municipio_id": "Código IBGE do município. Casa com properties.id de geojsons/geojs-23-mun.json. Fortaleza é 2304400.",
+    "bairro": "Só para unidades em Fortaleza. Casa com properties.bairro de geojsons/bairros.geojson (caixa alta, com acento). Nulo fora de Fortaleza.",
+    "nome": "Casa com a coluna setor do dataset de pedidos (saida/pedidos_ufc_limpo.csv) quando a unidade existe lá. Unidades que só aparecem aqui não têm pedidos na base.",
+    "localizacao": "oficial = endereço publicado pela UFC; estimada = inferido de fonte indireta ou inconsistente; nao_localizada = sem local confirmado (municipio_id nulo, fica fora do mapa)."
+  },
+  "fontes": [
+    "Carta de Serviços da UFC (acessoainformacao.ufc.br)",
+    "Guia Rápido UFC 2026 (sisu.ufc.br)",
+    "https://www.ufc.br/pt/contatos",
+    "https://procult.ufc.br/pt/endereco-e-telefone/",
+    "https://prppg.ufc.br/en/about-the-provost-office-of-research-and-graduate-studies/location/",
+    "https://labomar.ufc.br/pt/fale-conosco/",
+    "Portal da UFC (EIDEIA, Instituto UFC Virtual, Editora UFC); STI (Campus do Pici, Bloco 901)"
+  ],
+  "unidades": [
+    {
+      "nome": "Reitoria",
+      "sigla": "Reitoria",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2853",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Gestão de Pessoas",
+      "sigla": "PROGEP",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Rua Paulino Nogueira, 315, Bloco I",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Assistência Estudantil",
+      "sigla": "PRAE",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Rua Paulino Nogueira, 315, Bloco III",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Planejamento e Administração",
+      "sigla": "PROPLAD",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2932",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Faculdade de Economia, Administração, Atuária e Contabilidade",
+      "sigla": "FEAAC",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2486",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Faculdade de Educação",
+      "sigla": "FACED",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Rua Waldery Uchôa, 1",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Centro de Humanidades",
+      "sigla": "CH",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2683",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Editora UFC",
+      "sigla": "Editora UFC",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2932",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Ouvidoria da UFC",
+      "sigla": "Ouvidoria",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2995",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Secretaria de Comunicação e Marketing",
+      "sigla": "UFC Informa",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2853",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Auditoria da UFC",
+      "sigla": "Auditoria",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2853 (sede administrativa)",
+      "localizacao": "estimada"
+    },
+    {
+      "nome": "Procuradoria-Geral da UFC",
+      "sigla": "Procuradoria",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2853 (sede administrativa)",
+      "localizacao": "estimada"
+    },
+    {
+      "nome": "Instituto de Arquitetura, Urbanismo e Design",
+      "sigla": "IAUD",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Av. da Universidade, 2890",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Centro de Ciências",
+      "sigla": "CC",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 902",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Centro de Ciências Agrárias",
+      "sigla": "CCA",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 847",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Centro de Tecnologia",
+      "sigla": "CT",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 710",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Instituto de Educação Física e Esportes",
+      "sigla": "IEFES",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Parque Esportivo, Bloco 320",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Escola Integrada de Desenvolvimento e Inovação Acadêmica",
+      "sigla": "EIDEIA",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Rua Dr. Abdenago, s/n, Campus do Pici",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Instituto UFC Virtual",
+      "sigla": "UFC Virtual",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 1430",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Superintendência de Tecnologia da Informação",
+      "sigla": "STI",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 901",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Extensão",
+      "sigla": "PREX",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 314",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Pesquisa e Pós-Graduação",
+      "sigla": "PRPPG",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Av. Humberto Monte, Campus do Pici, Bloco 848",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Graduação",
+      "sigla": "PROGRAD",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 308",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Relações Interinstitucionais",
+      "sigla": "PROINTER",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 334",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Pró-Reitoria de Cultura",
+      "sigla": "PROCULT",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici (a página da UFC publica o CEP do Benfica)",
+      "localizacao": "estimada"
+    },
+    {
+      "nome": "Biblioteca Universitária",
+      "sigla": "BU",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, Bloco 308 (Diretoria do Sistema de Bibliotecas)",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Instituto de Cultura e Arte",
+      "sigla": "ICA",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici, ao lado do Restaurante Universitário",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Central Analítica",
+      "sigla": "CEANA",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "PICI",
+      "campus": "Campus do Pici",
+      "endereco": "Campus do Pici",
+      "localizacao": "estimada"
+    },
+    {
+      "nome": "Faculdade de Medicina",
+      "sigla": "FAMED",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "RODOLFO TEÓFILO",
+      "campus": "Campus do Porangabuçu",
+      "endereco": "Rua Alexandre Baraúna, 949",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Faculdade de Farmácia, Odontologia e Enfermagem",
+      "sigla": "FFOE",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "RODOLFO TEÓFILO",
+      "campus": "Campus do Porangabuçu",
+      "endereco": "Rua Alexandre Baraúna, 949",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Hospital Universitário Walter Cantídio",
+      "sigla": "HUWC",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "RODOLFO TEÓFILO",
+      "campus": "Campus do Porangabuçu",
+      "endereco": "Campus do Porangabuçu",
+      "localizacao": "estimada"
+    },
+    {
+      "nome": "Instituto de Ciências do Mar",
+      "sigla": "Labomar",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "MEIRELES",
+      "campus": "Labomar",
+      "endereco": "Av. da Abolição, 3207",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Faculdade de Direito",
+      "sigla": "FADIR",
+      "municipio_id": "2304400",
+      "municipio": "Fortaleza",
+      "bairro": "BENFICA",
+      "campus": "Campus do Benfica",
+      "endereco": "Rua Meton de Alencar, s/n",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Campus Sobral",
+      "sigla": "Sobral",
+      "municipio_id": "2312908",
+      "municipio": "Sobral",
+      "bairro": null,
+      "campus": "Campus de Sobral",
+      "endereco": "Rua Coronel Estanislau Frota, 563",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Campus Quixadá",
+      "sigla": "Quixadá",
+      "municipio_id": "2311306",
+      "municipio": "Quixadá",
+      "bairro": null,
+      "campus": "Campus de Quixadá",
+      "endereco": "Av. José de Freitas Queiroz, 5003",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Campus Russas",
+      "sigla": "Russas",
+      "municipio_id": "2311801",
+      "municipio": "Russas",
+      "bairro": null,
+      "campus": "Campus de Russas",
+      "endereco": "Rua Felipe Santiago, 411",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Campus Crateús",
+      "sigla": "Crateús",
+      "municipio_id": "2304103",
+      "municipio": "Crateús",
+      "bairro": null,
+      "campus": "Campus de Crateús",
+      "endereco": "Av. Professora Machadinha Lima, s/n",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Campus Itapajé",
+      "sigla": "Itapajé",
+      "municipio_id": "2306306",
+      "municipio": "Itapajé",
+      "bairro": null,
+      "campus": "Campus de Itapajé",
+      "endereco": "Rua Francisco José de Oliveira, s/n",
+      "localizacao": "oficial"
+    },
+    {
+      "nome": "Secretaria de Acessibilidade",
+      "sigla": "UFC Inclui",
+      "municipio_id": null,
+      "municipio": null,
+      "bairro": null,
+      "campus": null,
+      "endereco": "endereço não localizado",
+      "localizacao": "nao_localizada"
+    },
+    {
+      "nome": "Superintendência de Infraestrutura",
+      "sigla": "UFCInfra",
+      "municipio_id": null,
+      "municipio": null,
+      "bairro": null,
+      "campus": null,
+      "endereco": "endereço não localizado",
+      "localizacao": "nao_localizada"
+    },
+    {
+      "nome": "Secretaria de Governança",
+      "sigla": "SECGOV",
+      "municipio_id": null,
+      "municipio": null,
+      "bairro": null,
+      "campus": null,
+      "endereco": "endereço não localizado",
+      "localizacao": "nao_localizada"
+    }
+  ]
+}
