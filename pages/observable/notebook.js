@@ -50,7 +50,7 @@ Array.from(new Set(dados.map(d => d.grupo))).sort(d3.ascending)
 )}
 
 function _corTipo(){return(
-{"Unidade acadêmica": "#2a78d6", "Campus do interior": "#eb6834", "Unidade Administrativa": "#1baf7a"}
+{"Unidade acadêmica": "#0072B2", "Campus do interior": "#E69F00", "Unidade Administrativa": "#009E73"}
 )}
 
 function _fmtInt(){return(
@@ -288,7 +288,7 @@ function _graficoBarras(opBarras,filtrar,dados,selecao,fmtBRL,fmtInt,d3,width,at
   barras.append("rect")
     .attr("x", m.l).attr("y", d => y(d.nome))
     .attr("width", d => Math.max(1, x(d.valor) - m.l)).attr("height", y.bandwidth())
-    .attr("rx", 3).attr("fill", "#2a78d6");
+    .attr("rx", 3).attr("fill", "#0072B2");
   barras.append("text")
     .attr("x", m.l - 8).attr("y", d => y(d.nome) + y.bandwidth() / 2).attr("dy", "0.35em")
     .attr("text-anchor", "end").attr("fill", "currentColor")
@@ -315,8 +315,8 @@ function _graficoLinhas(filtrar,dados,anos,filtros,dividirLinhas,d3,corTipo,fmtB
   const chave = dividirLinhas === "Tipo de unidade" ? d => d.tipo : dividirLinhas === "Grupo" ? d => d.grupo : d => "Total";
   const series = Array.from(new Set(rows.map(chave))).sort(d3.ascending);
   const cor = dividirLinhas === "Tipo de unidade" ? (s => corTipo[s])
-    : dividirLinhas === "Grupo" ? d3.scaleOrdinal(series, ["#2a78d6", "#eb6834", "#1baf7a"])
-    : (s => "#1c5cab");
+    : dividirLinhas === "Grupo" ? d3.scaleOrdinal(series, ["#0072B2", "#E69F00", "#009E73"])
+    : (s => "#0072B2");
   const paineis = [
     {titulo: "Valor pedido (R$)", valor: d => d.preco ?? 0, fmt: fmtBRL},
     {titulo: "Itens solicitados (quantidade)", valor: d => d.qtd, fmt: fmtInt}

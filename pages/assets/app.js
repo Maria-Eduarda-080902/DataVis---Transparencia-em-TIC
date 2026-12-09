@@ -153,7 +153,7 @@ function desenharIndicadores(r) {
 // Os gráficos do notebook já trazem legenda própria quando há várias cores (dispersão, linhas divididas, mapa).
 // Aqui entram as que faltavam: barras, linhas com série única, tamanho dos pontos e treemap.
 // As cores dos tipos de unidade vêm do próprio notebook (corTipo), então nunca saem de sincronia.
-const COR_BARRAS = "#2a78d6", COR_LINHA_TOTAL = "#1c5cab";   // fixas no código dos gráficos do notebook
+const COR_BARRAS = "#0072B2", COR_LINHA_TOTAL = "#0072B2";   // fixas no código dos gráficos do notebook
 
 main.variable({
   fulfilled: desenharLegendas,
