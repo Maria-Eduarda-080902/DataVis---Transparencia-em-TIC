@@ -25,11 +25,11 @@
     <nav class="menu" aria-label="Seções">
       <a href="#inicio">Início</a>
       <a href="#painel">Filtros e corte</a>
+      <a href="#mapa">Mapa</a>
       <a href="#barras">Barras</a>
       <a href="#linhas">Linhas</a>
       <a href="#dispersao">Dispersão</a>
       <a href="#treemap">Treemap</a>
-      <a href="#mapa">Mapa</a>
     </nav>
     <a class="chip-cenario" id="chip-cenario" href="#painel" title="Ir para os filtros e a simulação de corte">
       <span class="chip-ponto"></span><span id="chip-texto">carregando dados…</span>
@@ -42,7 +42,7 @@
   <!-- ===================== SEÇÃO 01 · INFORMAÇÕES INICIAIS ===================== -->
   <section id="inicio" class="secao hero">
     <div class="hero-texto">
-      <p class="sobretitulo">Seção 01 // Informações iniciais</p>
+      
       <h1>Transparência de TIC</h1>
       <p class="lead">
         Painel público para acompanhamento dos pedidos de Tecnologia da Informação e Comunicação da UFC.
@@ -93,7 +93,6 @@
       <h2 class="painel-titulo">
         <button type="button" class="painel-toggle" id="painel-toggle" aria-expanded="false" aria-controls="painel-corpo">
           <span class="painel-toggle-texto">
-            <span class="sobretitulo">Seção 02 // Painel de controle</span>
             <span class="painel-toggle-titulo">Filtros e simulação</span>
           </span>
           <span class="painel-resumo" id="painel-resumo">Sem corte</span>
@@ -101,46 +100,49 @@
         </button>
       </h2>
       <div class="painel-corpo" id="painel-corpo" role="region" aria-labelledby="painel-toggle" hidden>
-        <p class="painel-ajuda">Tudo o que você muda aqui vale para <strong>todas</strong> as visualizações da página.</p>
-        <div class="painel-rolagem">
+        <div class="painel-grade">
 
-        <section class="bloco bloco-corte" aria-labelledby="t-corte">
-          <div class="bloco-cabeca">
-            <span class="bloco-icone" aria-hidden="true">✂</span>
-            <h3 id="t-corte">Simulação de corte orçamentário</h3>
-          </div>
-          <p class="bloco-ajuda">Escolha quanto do valor pedido seria cortado. Os gráficos passam a mostrar o cenário após o corte.</p>
-          <div class="atalhos" role="group" aria-label="Percentuais prontos">
-            <button type="button" data-corte="0">Sem corte</button>
-            <button type="button" data-corte="10">10%</button>
-            <button type="button" data-corte="25">25%</button>
-            <button type="button" data-corte="50">50%</button>
-          </div>
-          <div class="celula" data-celula="viewof corte"></div>
-          <div class="medidor" id="medidor" aria-hidden="true">
-            <div class="medidor-linha"><span>Antes</span><span class="mono" id="medidor-antes">—</span></div>
-            <div class="medidor-trilho"><div class="medidor-barra" id="medidor-barra"></div></div>
-            <div class="medidor-linha"><span>Depois</span><span class="mono" id="medidor-depois">—</span></div>
-          </div>
-          <div class="celula resumo-corte" data-celula="resumoCorte"></div>
-        </section>
+          <section class="painel-cartao" aria-labelledby="t-filtros">
+            <header class="painel-cartao-cab">
+              <h3 id="t-filtros">Recorte dos dados</h3>
+              <span class="painel-cartao-nota">Sincronizado com todos os gráficos</span>
+            </header>
+            <div class="celula" data-celula="viewof filtros"></div>
+          </section>
 
-        <section class="bloco" aria-labelledby="t-filtros">
-          <div class="bloco-cabeca">
-            <span class="bloco-icone" aria-hidden="true">⚲</span>
-            <h3 id="t-filtros">Filtros</h3>
-            <span class="contador" id="contador-filtros" hidden></span>
-          </div>
-          <div class="celula" data-celula="viewof filtros"></div>
-        </section>
+          <section class="painel-cartao painel-cartao--corte" aria-labelledby="t-corte">
+            <header class="painel-cartao-cab">
+              <h3 id="t-corte">Simulador de restrição orçamentária</h3>
+              <span class="corte-selo" id="corte-selo">0%</span>
+            </header>
+            <div class="celula" data-celula="viewof corte"></div>
+            <div class="corte-escala" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            <div class="atalhos" role="group" aria-label="Percentuais prontos">
+              <button type="button" data-corte="0">0%</button>
+              <button type="button" data-corte="10">10%</button>
+              <button type="button" data-corte="25">25%</button>
+              <button type="button" data-corte="50">50%</button>
+            </div>
+            <div class="medidor" id="medidor" aria-hidden="true">
+              <div class="medidor-linha"><span>Antes</span><span class="mono" id="medidor-antes">—</span></div>
+              <div class="medidor-trilho"><div class="medidor-barra" id="medidor-barra"></div></div>
+              <div class="medidor-linha"><span>Depois</span><span class="mono" id="medidor-depois">—</span></div>
+            </div>
+            <div class="celula resumo-corte" data-celula="resumoCorte"></div>
+          </section>
 
-        <section class="bloco" aria-labelledby="t-selecao">
-          <div class="bloco-cabeca">
-            <span class="bloco-icone" aria-hidden="true">☝</span>
-            <h3 id="t-selecao">Seleção por clique</h3>
+        </div>
+
+        <div class="filtros-ativos">
+          <div class="fa-linha">
+            <span class="fa-rotulo">Filtros ativos:</span>
+            <ul class="fa-chips" id="fa-chips" aria-live="polite"></ul>
+            <button type="button" class="botao-limpar" id="limpar-filtros" disabled>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+              Limpar filtros
+            </button>
           </div>
-          <div class="celula" data-celula="viewof selecao"></div>
-        </section>
+          <div class="fa-linha celula" data-celula="viewof selecao"></div>
         </div>
       </div>
     </aside>
@@ -149,111 +151,200 @@
       <!-- mede a largura útil dos cartões: os gráficos do notebook são desenhados com essa largura -->
       <div class="cartao medida" aria-hidden="true"><div class="largura-ref"></div></div>
 
-      <!-- ===================== SEÇÃO 03 · BARRAS ===================== -->
-      <section id="barras" class="secao">
+      <!-- ===================== SEÇÃO 03 · MAPA ===================== -->
+      <section id="mapa" class="secao">
         <div class="secao-cabeca">
           <div>
-            <p class="sobretitulo">Seção 03 // Gráfico de barras</p>
+        
+            <h2>Mapa de distribuição pelos campi</h2>
+          </div>
+          <a class="link-observable" data-celula-link="mapaUFC" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
+        </div>
+        <aside class="pergunta" aria-label="Pergunta norteadora">
+          <span class="pergunta-icone" aria-hidden="true">?</span>
+          <div>
+            <p class="rotulo-mono">Pergunta norteadora</p>
+            <p class="pergunta-texto">Como os pedidos de TIC estão distribuídos entre as unidades acadêmicas e administrativas da UFC?</p>
+          </div>
+        </aside>
+        <div class="cartao">
+          <div class="celula grafico" data-celula="mapaUFC"></div>
+        </div>
+        <aside class="explicacao explicacao-cartao explicacao-larga" id="expl-mapa" aria-label="Explicação do gráfico">
+          <h3 class="expl-titulo">Explicação do gráfico</h3>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>1. Como ler este gráfico</h4>
+            <p data-expl="ler">Cada marcador é um município com campus ou unidade da UFC; o número é a quantidade de unidades e o azul, os itens solicitados.</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10.5 5H14v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>2. Interpretação para gestão (CATI / STI)</h4>
+            <p data-expl="interp">…</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 7.2v3.6M8 4.9v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>3. Nota metodológica dos dados</h4>
+            <p data-expl="nota">…</p>
+          </section>
+          <footer class="expl-rodape"><span>Fonte: STI / CATI — UFC</span><span data-expl="periodo">PAC</span></footer>
+        </aside>
+      </section>
+
+      <!-- ===================== SEÇÃO 04 · BARRAS ===================== -->
+      <section id="barras" class="secao secao-lado">
+        <div class="secao-cabeca">
+          <div>
+            
             <h2>Pedidos de TIC por solução e classe</h2>
           </div>
           <a class="link-observable" data-celula-link="graficoBarras" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
+        <aside class="pergunta" aria-label="Pergunta norteadora">
+          <span class="pergunta-icone" aria-hidden="true">?</span>
+          <div>
+            <p class="rotulo-mono">Pergunta norteadora</p>
+            <p class="pergunta-texto">Quais categorias concentram o maior número de solicitações?</p>
+          </div>
+        </aside>
         <div class="cartao">
+          <div class="largura-ref-lado" aria-hidden="true"></div>
           <div class="controles celula" data-celula="viewof opBarras"></div>
           <div class="celula grafico" data-celula="graficoBarras"></div>
           <ul class="legenda-cores" id="legenda-barras" aria-label="Legenda de cores" hidden></ul>
         </div>
-        <div class="explicacao">
-          <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Como ler a distribuição</h3></div>
-          <p>Cada barra é uma solução (ou classe de material) e o comprimento é a medida escolhida: número de pedidos,
-            quantidade de itens ou valor em reais. São mostradas só as mais pedidas, até o limite escolhido.
-            <strong>Clique em uma barra</strong> para filtrar as demais visualizações por ela; clique de novo para desfazer.
-            Com um corte simulado, as barras encolhem conforme o critério do corte.</p>
-        </div>
+        <aside class="explicacao explicacao-cartao" id="expl-barras" aria-label="Explicação do gráfico">
+          <h3 class="expl-titulo">Explicação do gráfico</h3>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>1. Como ler este gráfico</h4>
+            <p data-expl="ler">Cada barra é uma solução (ou classe de material) e o comprimento é a medida escolhida. Clique em uma barra para filtrar as demais visualizações.</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10.5 5H14v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>2. Interpretação para gestão (CATI / STI)</h4>
+            <p data-expl="interp">…</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 7.2v3.6M8 4.9v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>3. Nota metodológica dos dados</h4>
+            <p data-expl="nota">…</p>
+          </section>
+          <footer class="expl-rodape"><span>Fonte: STI / CATI — UFC</span><span data-expl="periodo">PAC</span></footer>
+        </aside>
       </section>
 
-      <!-- ===================== SEÇÃO 04 · LINHAS ===================== -->
-      <section id="linhas" class="secao">
+      <!-- ===================== SEÇÃO 05 · LINHAS ===================== -->
+      <section id="linhas" class="secao secao-lado">
         <div class="secao-cabeca">
           <div>
-            <p class="sobretitulo">Seção 04 // Gráfico de linhas</p>
+          
             <h2>Evolução dos pedidos por ano</h2>
           </div>
           <a class="link-observable" data-celula-link="graficoLinhas" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
+        <aside class="pergunta" aria-label="Pergunta norteadora">
+          <span class="pergunta-icone" aria-hidden="true">?</span>
+          <div>
+            <p class="rotulo-mono">Pergunta norteadora</p>
+            <p class="pergunta-texto">Qual é o percentual de crescimento ou redução financeira do valor total dos pedidos de TI na comparação entre os anos?</p>
+          </div>
+        </aside>
         <div class="cartao">
           <div class="controles celula" data-celula="viewof dividirLinhas"></div>
           <div class="celula grafico" data-celula="graficoLinhas"></div>
           <ul class="legenda-cores" id="legenda-linhas" aria-label="Legenda de cores" hidden></ul>
         </div>
-        <div class="explicacao">
-          <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Tendência ano a ano</h3></div>
-          <p>O painel de cima mostra o valor pedido e o de baixo a quantidade de itens solicitados em cada ano.
-            Divida as linhas por tipo de unidade ou por grupo para comparar quem puxa a demanda. Os anos exibidos
-            seguem o filtro de anos do painel de controle.</p>
-        </div>
+        <aside class="explicacao explicacao-cartao" id="expl-linhas" aria-label="Explicação do gráfico">
+          <h3 class="expl-titulo">Explicação do gráfico</h3>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>1. Como ler este gráfico</h4>
+            <p data-expl="ler">O painel de cima mostra o valor pedido e o de baixo a quantidade de itens solicitados em cada ano.</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10.5 5H14v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>2. Interpretação para gestão (CATI / STI)</h4>
+            <p data-expl="interp">…</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 7.2v3.6M8 4.9v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>3. Nota metodológica dos dados</h4>
+            <p data-expl="nota">…</p>
+          </section>
+          <footer class="expl-rodape"><span>Fonte: STI / CATI — UFC</span><span data-expl="periodo">PAC</span></footer>
+        </aside>
       </section>
 
-      <!-- ===================== SEÇÃO 05 · DISPERSÃO ===================== -->
-      <section id="dispersao" class="secao">
+      <!-- ===================== SEÇÃO 06 · DISPERSÃO ===================== -->
+      <section id="dispersao" class="secao secao-lado">
         <div class="secao-cabeca">
           <div>
-            <p class="sobretitulo">Seção 05 // Gráfico de dispersão</p>
+            
             <h2>Itens e custo por unidade</h2>
           </div>
           <a class="link-observable" data-celula-link="graficoDispersao" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
+        <aside class="pergunta" aria-label="Pergunta norteadora">
+          <span class="pergunta-icone" aria-hidden="true">?</span>
+          <div>
+            <p class="rotulo-mono">Pergunta norteadora</p>
+            <p class="pergunta-texto">Como diferentes percentuais de redução orçamentária podem afetar a quantidade ou o valor das demandas que poderiam ser atendidas?</p>
+            <p class="pergunta-dica">Para testar, abra <a href="#painel">Filtros e simulação</a> e escolha um percentual de corte: os pontos se deslocam conforme o cenário.</p>
+          </div>
+        </aside>
         <div class="cartao">
           <div class="controles celula" data-celula="viewof opScatter"></div>
           <div class="celula grafico" data-celula="graficoDispersao"></div>
           <ul class="legenda-cores" id="legenda-dispersao" aria-label="Legenda de cores" hidden></ul>
         </div>
-        <div class="explicacao">
-          <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Quem pede mais e quanto custa</h3></div>
-          <p>Cada ponto é uma unidade da UFC. A posição horizontal é a quantidade de itens solicitados, a vertical é o
-            valor total ou o custo médio por item, o tamanho é o número de pedidos e a cor é o tipo de unidade.
-            <strong>Clique em um ponto</strong> para selecionar a unidade nas outras visualizações.</p>
-        </div>
+        <aside class="explicacao explicacao-cartao" id="expl-dispersao" aria-label="Explicação do gráfico">
+          <h3 class="expl-titulo">Explicação do gráfico</h3>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>1. Como ler este gráfico</h4>
+            <p data-expl="ler">Cada ponto é uma unidade da UFC: itens no eixo horizontal, custo no vertical, tamanho pelo número de pedidos e cor pelo tipo de unidade.</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10.5 5H14v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>2. Interpretação para gestão (CATI / STI)</h4>
+            <p data-expl="interp">…</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 7.2v3.6M8 4.9v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>3. Nota metodológica dos dados</h4>
+            <p data-expl="nota">…</p>
+          </section>
+          <footer class="expl-rodape"><span>Fonte: STI / CATI — UFC</span><span data-expl="periodo">PAC</span></footer>
+        </aside>
       </section>
 
-      <!-- ===================== SEÇÃO 06 · TREEMAP ===================== -->
+      <!-- ===================== SEÇÃO 07 · TREEMAP ===================== -->
       <section id="treemap" class="secao">
         <div class="secao-cabeca">
           <div>
-            <p class="sobretitulo">Seção 06 // Gráfico treemap</p>
+            
             <h2>Composição dos itens por unidade</h2>
           </div>
           <span class="selo mono">Área = itens solicitados</span>
           <a class="link-observable" data-celula-link="graficoTreemap" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
+        <aside class="pergunta" aria-label="Pergunta norteadora">
+          <span class="pergunta-icone" aria-hidden="true">?</span>
+          <div>
+            <p class="rotulo-mono">Pergunta norteadora</p>
+            <p class="pergunta-texto">Qual é a diferença no volume absoluto e na diversidade de tipos de itens solicitados ao longo dos anos analisados?</p>
+            <p class="pergunta-dica">Para comparar os anos, abra <a href="#painel">Filtros e simulação</a> e marque um ano de cada vez: a área dos blocos mostra o volume de itens.</p>
+          </div>
+        </aside>
         <div class="cartao">
           <div class="celula grafico" data-celula="graficoTreemap"></div>
           <ul class="legenda-cores" id="legenda-treemap" aria-label="Legenda de cores" hidden></ul>
         </div>
-        <div class="explicacao">
-          <div><p class="rotulo-mono">Explicação do treemap</p><h3>Hierarquia dos blocos</h3></div>
-          <p>Os blocos são agrupados por tipo de unidade (acadêmica, campus do interior e administrativa) e a área de cada
-            bloco é proporcional aos itens que a unidade solicitou. Uma unidade selecionada fica em destaque, sem esconder
-            as outras, para manter a proporção visível. Clique em um bloco para selecionar a unidade.</p>
-        </div>
-      </section>
-
-      <!-- ===================== SEÇÃO 07 · MAPA ===================== -->
-      <section id="mapa" class="secao">
-        <div class="secao-cabeca">
-          <div>
-            <p class="sobretitulo">Seção 07 // Mapa</p>
-            <h2>Mapa de distribuição pelos campi</h2>
-          </div>
-          <a class="link-observable" data-celula-link="mapaUFC" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
-        </div>
-        <div class="cartao">
-          <div class="celula grafico" data-celula="mapaUFC"></div>
-        </div>
-        <div class="explicacao explicacao-md">
-          <div><p class="rotulo-mono">Explicação do mapa</p><h3>Cobertura por município e bairro</h3></div>
-          <div class="celula" data-celula="#mapaIntro"></div>
-        </div>
+        <aside class="explicacao explicacao-cartao explicacao-larga" id="expl-treemap" aria-label="Explicação do gráfico">
+          <h3 class="expl-titulo">Explicação do gráfico</h3>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>1. Como ler este gráfico</h4>
+            <p data-expl="ler">Cada bloco é uma unidade; a área é proporcional aos itens solicitados e os blocos se agrupam por tipo de unidade.</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10.5 5H14v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>2. Interpretação para gestão (CATI / STI)</h4>
+            <p data-expl="interp">…</p>
+          </section>
+          <section class="expl-bloco">
+            <h4><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 7.2v3.6M8 4.9v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>3. Nota metodológica dos dados</h4>
+            <p data-expl="nota">…</p>
+          </section>
+          <footer class="expl-rodape"><span>Fonte: STI / CATI — UFC</span><span data-expl="periodo">PAC</span></footer>
+        </aside>
       </section>
     </div>
   </div>

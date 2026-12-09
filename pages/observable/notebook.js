@@ -76,8 +76,8 @@ Inputs.form({
   tipo: Inputs.select(["Todos", ...tipos], {label: "Tipo de unidade"}),
   unidade: Inputs.select(["Todas", ...unidades], {label: "Unidade"}),
   grupo: Inputs.select(["Todos", ...grupos], {label: "Grupo"}),
-  atipico: Inputs.toggle({label: "Ignorar o pedido atípico (160 mil carimbos de tempo)", value: true}),
-  duplicata: Inputs.toggle({label: "Ignorar possíveis duplicatas", value: false})
+  atipico: Inputs.toggle({label: "Ignorar o outlier", value: true}),
+  // duplicata: Inputs.toggle({label: "Ignorar possíveis duplicatas", value: false})
 })
 )}
 
@@ -152,10 +152,6 @@ function _resumoCorte(cenarioCorte,corte,html,fmtBRL,fmtInt)
   linha(negrito("Itens: "), `${fmtInt(antes.itens)} → ${fmtInt(depois.itens)} · `, negrito("Pedidos: "), `${fmtInt(antes.pedidos)} → ${fmtInt(depois.pedidos)}`);
   if (!proporcional)
     linha(negrito("Pedidos cortados: "), `${fmtInt(zerados)} por inteiro` + (parciais ? ` e ${fmtInt(parciais)} em parte` : "") + ".");
-  nota(proporcional
-    ? "Todos os pedidos perdem o mesmo percentual de valor e de itens, então as proporções entre unidades, soluções e classes não mudam; mudam os totais."
-    : "Pedidos sem valor informado ficam fora do corte. Itens e valor dos pedidos cortados saem das visualizações; um pedido cortado em parte conta como fração de pedido.");
-  nota("A base do corte são os pedidos que passam pelos filtros acima; a seleção por clique não entra na conta.");
   return el;
 }
 
@@ -315,7 +311,7 @@ function _graficoLinhas(filtrar,dados,anos,filtros,dividirLinhas,d3,corTipo,fmtB
   const chave = dividirLinhas === "Tipo de unidade" ? d => d.tipo : dividirLinhas === "Grupo" ? d => d.grupo : d => "Total";
   const series = Array.from(new Set(rows.map(chave))).sort(d3.ascending);
   const cor = dividirLinhas === "Tipo de unidade" ? (s => corTipo[s])
-    : dividirLinhas === "Grupo" ? d3.scaleOrdinal(series, ["#0072B2", "#E69F00", "#009E73"])
+    : dividirLinhas === "Grupo" ? d3.scaleOrdinal(series, ["#D55E00", "#56B4E9", "#CC79A7"])
     : (s => "#0072B2");
   const paineis = [
     {titulo: "Valor pedido (R$)", valor: d => d.preco ?? 0, fmt: fmtBRL},
@@ -392,7 +388,7 @@ function _graficoDispersao(filtrar,dados,d3,opScatter,width,desenharLegenda,tipo
   const log = opScatter.escala === "Logarítmica";
   const pts = lista.filter(d => d.itens > 0 && d[campoY] > 0);
 
-  const w = width, h = 480, m = {t: 60, r: 36, b: 52, l: 84};
+  const w = width, h = 480, m = {t: 40, r: 36, b: 52, l: 84};
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, w, h]).attr("width", w).attr("height", h)
     .style("max-width", "100%").style("font", "12px system-ui, sans-serif");
@@ -938,10 +934,6 @@ function _mapaUFC(d3,html,geoMunicipios,geoBairros,unidadesUFC,dados,corTipo,wid
       const m3 = document.createElement("b"); m3.textContent = "Unidade em destaque: ";
       medida.append(m3, unidadeSel + " (anel âmbar no marcador).");
     }
-    escalaEl.append(medida);
-    const nota = document.createElement("div"); nota.className = "dica";
-    nota.textContent = "Quanto mais escuro o azul, mais itens solicitados. Escala em raiz quadrada, para que os campi menores não fiquem todos iguais. Segue os filtros da página. O número dentro do marcador é a quantidade de unidades.";
-    escalaEl.append(nota);
   };
 
   const desenharNav = () => {
@@ -968,9 +960,6 @@ function _mapaUFC(d3,html,geoMunicipios,geoBairros,unidadesUFC,dados,corTipo,wid
     nota.style.maxWidth = "760px";
     const doDataset = locais.filter(x => x.tipo !== SEM_BASE).length;
     nota.append(`${locais.length} unidades no mapa (${doDataset} delas com pedidos na base). `);
-    if (semLocal.length)
-      nota.append(`Sem local confirmado nas fontes consultadas e por isso fora do mapa: ${semLocal.map(x => x.sigla).join(", ")}. `);
-    nota.append("Fontes: Carta de Serviços da UFC, Guia Rápido UFC 2026, ufc.br/contatos e páginas das unidades. Os marcadores ficam no centro do município ou do bairro, não no endereço exato.");
     rodape.append(nota);
   }
 
