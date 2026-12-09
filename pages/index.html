@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transparência de TIC · UFC</title>
 <meta name="description" content="Painel público para acompanhar os pedidos de Tecnologia da Informação e Comunicação da UFC, com filtros e simulação de corte orçamentário.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b2433'/%3E%3Cpath d='M8 23V15M14 23V10M20 23v-6M26 23V8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231351b4'/%3E%3Cpath d='M8 23V15M14 23V10M20 23v-6M26 23V8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@observablehq/inspector@5.0.1/dist/inspector.css">
 <link rel="stylesheet" href="assets/estilo.css">
 </head>
@@ -90,10 +90,19 @@
 
     <!-- ===================== SEÇÃO 02 · PAINEL DE CONTROLE ===================== -->
     <aside id="painel" class="painel" aria-label="Filtros e simulação de corte">
-      <div class="painel-rolagem">
-        <p class="sobretitulo">Seção 02 // Painel de controle</p>
-        <h2 class="painel-titulo">Filtros e simulação</h2>
+      <h2 class="painel-titulo">
+        <button type="button" class="painel-toggle" id="painel-toggle" aria-expanded="false" aria-controls="painel-corpo">
+          <span class="painel-toggle-texto">
+            <span class="sobretitulo">Seção 02 // Painel de controle</span>
+            <span class="painel-toggle-titulo">Filtros e simulação</span>
+          </span>
+          <span class="painel-resumo" id="painel-resumo">Sem corte</span>
+          <span class="painel-seta" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="painel-corpo" id="painel-corpo" role="region" aria-labelledby="painel-toggle" hidden>
         <p class="painel-ajuda">Tudo o que você muda aqui vale para <strong>todas</strong> as visualizações da página.</p>
+        <div class="painel-rolagem">
 
         <section class="bloco bloco-corte" aria-labelledby="t-corte">
           <div class="bloco-cabeca">
@@ -132,6 +141,7 @@
           </div>
           <div class="celula" data-celula="viewof selecao"></div>
         </section>
+        </div>
       </div>
     </aside>
 
@@ -151,6 +161,7 @@
         <div class="cartao">
           <div class="controles celula" data-celula="viewof opBarras"></div>
           <div class="celula grafico" data-celula="graficoBarras"></div>
+          <ul class="legenda-cores" id="legenda-barras" aria-label="Legenda de cores" hidden></ul>
         </div>
         <div class="explicacao">
           <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Como ler a distribuição</h3></div>
@@ -173,6 +184,7 @@
         <div class="cartao">
           <div class="controles celula" data-celula="viewof dividirLinhas"></div>
           <div class="celula grafico" data-celula="graficoLinhas"></div>
+          <ul class="legenda-cores" id="legenda-linhas" aria-label="Legenda de cores" hidden></ul>
         </div>
         <div class="explicacao">
           <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Tendência ano a ano</h3></div>
@@ -194,6 +206,7 @@
         <div class="cartao">
           <div class="controles celula" data-celula="viewof opScatter"></div>
           <div class="celula grafico" data-celula="graficoDispersao"></div>
+          <ul class="legenda-cores" id="legenda-dispersao" aria-label="Legenda de cores" hidden></ul>
         </div>
         <div class="explicacao">
           <div><p class="rotulo-mono">Explicação do gráfico</p><h3>Quem pede mais e quanto custa</h3></div>
@@ -215,6 +228,7 @@
         </div>
         <div class="cartao">
           <div class="celula grafico" data-celula="graficoTreemap"></div>
+          <ul class="legenda-cores" id="legenda-treemap" aria-label="Legenda de cores" hidden></ul>
         </div>
         <div class="explicacao">
           <div><p class="rotulo-mono">Explicação do treemap</p><h3>Hierarquia dos blocos</h3></div>

@@ -137,13 +137,83 @@ function desenharIndicadores(r) {
   // chip do cabeçalho
   const chip = $("chip-cenario");
   chip.classList.toggle("ativo", ativo);
-  texto("chip-texto", (ativo ? `Corte de ${corte.percentual}%: −${fmtBRL(reducao)}` : "Sem corte")
-    + (r.filtrosAtivos ? ` · ${r.filtrosAtivos} filtro${r.filtrosAtivos > 1 ? "s" : ""}` : ""));
+  const resumo = (ativo ? `Corte de ${corte.percentual}%: −${fmtBRL(reducao)}` : "Sem corte")
+    + (r.filtrosAtivos ? ` · ${r.filtrosAtivos} filtro${r.filtrosAtivos > 1 ? "s" : ""}` : "");
+  texto("chip-texto", resumo);
+  // resumo na barra do painel (visível mesmo com o painel recolhido)
+  texto("painel-resumo", resumo);
+  $("painel").classList.toggle("com-corte", ativo);
 
   // resumo da fonte
   texto("fonte-periodo", r.periodoBase);
   texto("fonte-registros", fmtInt(r.totalRegistros));
 }
+
+// ---------- legendas de cores ----------
+// Os gráficos do notebook já trazem legenda própria quando há várias cores (dispersão, linhas divididas, mapa).
+// Aqui entram as que faltavam: barras, linhas com série única, tamanho dos pontos e treemap.
+// As cores dos tipos de unidade vêm do próprio notebook (corTipo), então nunca saem de sincronia.
+const COR_BARRAS = "#2a78d6", COR_LINHA_TOTAL = "#1c5cab";   // fixas no código dos gráficos do notebook
+
+main.variable({
+  fulfilled: desenharLegendas,
+  rejected: e => erro("legendas", e)
+}).define("legendasPagina", ["tipos", "corTipo", "opBarras", "dividirLinhas", "selecao"],
+  (tipos, corTipo, opBarras, dividirLinhas, selecao) => ({tipos, corTipo, opBarras, dividirLinhas, selecao}));
+
+function itemLegenda(marca, rotulo) {
+  const li = document.createElement("li");
+  const m = document.createElement("span");
+  m.className = "leg-marca";
+  m.setAttribute("aria-hidden", "true");
+  Object.entries(marca).forEach(([k, v]) => (k === "classe" ? m.classList.add(...v.split(" ")) : m.style.setProperty(k, v)));
+  li.append(m, document.createTextNode(rotulo));
+  return li;
+}
+
+function preencherLegenda(id, itens) {
+  const ul = $(id);
+  ul.replaceChildren(...itens.map(([marca, rotulo]) => itemLegenda(marca, rotulo)));
+  ul.hidden = !itens.length;
+}
+
+function desenharLegendas({tipos, corTipo, opBarras, dividirLinhas, selecao}) {
+  const foraDaSelecao = ["Esmaecido: fora da seleção atual"];
+  const medida = {"Pedidos": "número de pedidos", "Itens": "quantidade de itens", "Valor (R$)": "valor em reais"}[opBarras.medida] ?? opBarras.medida;
+
+  preencherLegenda("legenda-barras", [
+    [{classe: "quadrado", "--cor": COR_BARRAS}, `Cada barra: ${opBarras.agrupar === "Classe" ? "uma classe" : "uma solução"}, com comprimento = ${medida}`],
+    ...(selecao.item ? [[{classe: "quadrado", "--cor": COR_BARRAS, opacity: ".4"}, ...foraDaSelecao]] : [])
+  ]);
+
+  // com a divisão ativa, o gráfico já desenha a legenda das séries
+  preencherLegenda("legenda-linhas", dividirLinhas === "Nenhum"
+    ? [[{classe: "linha", "--cor": COR_LINHA_TOTAL}, "Total de todas as unidades nos filtros atuais"]] : []);
+
+  preencherLegenda("legenda-dispersao", [
+    [{classe: "circulo", "--d": "8px"}, "Poucos pedidos"],
+    [{classe: "circulo", "--d": "16px"}, "Muitos pedidos (tamanho = número de pedidos)"],
+    ...(selecao.unidade ? [[{classe: "circulo", "--d": "12px", opacity: ".3"}, ...foraDaSelecao]] : [])
+  ]);
+
+  preencherLegenda("legenda-treemap", [
+    ...tipos.map(t => [{classe: "quadrado", "--cor": corTipo[t]}, t]),
+    ...(selecao.unidade ? [
+      [{classe: "quadrado contorno", "--cor": "#fff"}, "Contorno escuro: unidade selecionada"],
+      [{classe: "quadrado", "--cor": "#888", opacity: ".4"}, ...foraDaSelecao]
+    ] : [])
+  ]);
+}
+
+// ---------- painel de controle: expande e recolhe ----------
+const painelToggle = $("painel-toggle"), painelCorpo = $("painel-corpo");
+function abrirPainel(abrir) {
+  painelToggle.setAttribute("aria-expanded", String(abrir));
+  painelCorpo.hidden = !abrir;
+}
+painelToggle.addEventListener("click", () => abrirPainel(painelToggle.getAttribute("aria-expanded") !== "true"));
+// o chip do cabeçalho e o item "Filtros e corte" do menu levam ao painel e já o abrem
+for (const a of document.querySelectorAll('a[href="#painel"]')) a.addEventListener("click", () => abrirPainel(true));
 
 // Botões de percentual pronto: movem o controle deslizante do notebook, como se a pessoa o arrastasse.
 function aplicarCorte(p) {
