@@ -8,23 +8,30 @@ juntas, então mexer em um filtro ou no corte atualiza todos os gráficos ao mes
 
 ## Estrutura
 
+O site é estático e fica na raiz do repositório, que é o que o GitHub Pages publica.
+
 ```
-docs/
+.
 ├── index.html              página (seções, textos e onde cada célula aparece: data-celula="...")
+├── .nojekyll               diz ao GitHub Pages para servir os arquivos como estão (sem Jekyll)
 ├── assets/
 │   ├── config.js           endereço do notebook no Observable (links "Abrir no Observable")
-│   ├── app.js              carrega o notebook, indicadores do topo, atalhos de corte
+│   ├── app.js              carrega o notebook, indicadores, filtros ativos, legendas e explicações
 │   └── estilo.css
-├── observable/notebook.js  cópia do notebook exportado (gerada)
-├── dados/                  CSV de pedidos (gerado)
-└── geojsons/               mapas (gerados)
+├── observable/notebook.js  cópia do notebook exportado
+├── dados/                  CSV de pedidos
+└── geojsons/               mapas
 ```
+
+Todos os caminhos são relativos, então o site funciona tanto em `https://<usuario>.github.io/<repositorio>/`
+quanto em um domínio próprio ou numa pasta qualquer do servidor.
 
 ## Publicar no GitHub Pages
 
-1. Suba o repositório para o GitHub com esta pasta `docs/`.
-2. No GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, escolha a branch `main` e a pasta **`/docs`**.
-3. Em alguns minutos o site fica em `https://<usuario>.github.io/<repositorio>/`.
+1. Envie o repositório para o GitHub (branch `main`).
+2. No GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
+3. Escolha a branch **`main`** e a pasta **`/ (root)`** e salve.
+4. Em alguns minutos o site fica em `https://<usuario>.github.io/<repositorio>/`.
 
 ## Ligar ao notebook do Observable
 
@@ -34,18 +41,21 @@ Com `carregarDoObservable: true`, a página carrega o notebook direto do Observa
 
 ## Atualizar depois de mudar o notebook ou os dados
 
-Na raiz do projeto:
+Substitua os arquivos correspondentes e faça o commit:
 
-```
-node servidor/preparar_pages.mjs
-```
-
-Isso copia `observable/notebook.js`, `saida/pedidos_ufc_limpo.csv` e `geojsons/` para `docs/`.
+| O que mudou | Arquivo a substituir |
+|---|---|
+| Notebook exportado do Observable | `observable/notebook.js` |
+| Base de pedidos | `dados/pedidos_ufc_limpo.csv` |
+| Mapas | `geojsons/` |
 
 ## Testar localmente
 
+Na raiz do repositório:
+
 ```
-python3 -m http.server -d docs 8000      # depois abra http://localhost:8000/
+python3 -m http.server 8000      # depois abra http://localhost:8000/
 ```
 
+É preciso um servidor (não basta abrir o `index.html`), porque a página carrega módulos e arquivos de dados.
 Dica: `?corte=25` no endereço abre a página já com um corte simulado de 25% (bom para compartilhar um cenário).

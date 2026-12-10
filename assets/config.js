@@ -5,7 +5,7 @@ export const CONFIG = {
   // Com isto preenchido, cada visualização ganha um link "Abrir no Observable ↗" para a célula correspondente.
   notebook: "",
 
-  // false (recomendado): roda a cópia do notebook que está em docs/observable/notebook.js, com os dados em docs/dados/.
+  // false (recomendado): roda a cópia do notebook que está em observable/notebook.js, com os dados em dados/ e geojsons/.
   //   O site funciona mesmo que o notebook no Observable seja privado ou mude.
   // true: carrega o notebook direto do Observable (https://api.observablehq.com/<notebook>.js?v=4).
   //   Exige que o notebook esteja publicado ou compartilhado por link e que os nomes das células sejam os mesmos.
