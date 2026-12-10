@@ -467,7 +467,8 @@ function _graficoTreemap(filtrar,dados,tipos,corTipo,d3,width,fmtInt,selecao,atu
     .map(([setor, a]) => ({setor, ...a}))
     .filter(d => d.itens > 0);
 
-  const w = width, h = Math.round(Math.min(520, Math.max(340, w * 0.52)));
+  // altura limitada pela altura da janela, para o treemap caber na tela junto com a legenda e a explicação
+  const w = width, h = Math.round(Math.min(520, Math.max(340, w * 0.52, 0) , Math.max(340, (typeof innerHeight === "number" ? innerHeight : 1080) - 555)));
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, w, h]).attr("width", w).attr("height", h)
     .style("max-width", "100%").style("font", "12px system-ui, sans-serif")

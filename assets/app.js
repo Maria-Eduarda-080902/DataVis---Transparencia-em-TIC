@@ -12,7 +12,7 @@ const ANONIMAS = ["#titulo", "#mapaIntro"];      // células markdown sem nome, 
 const $ = id => document.getElementById(id);
 const estadoEl = $("estado"), errosEl = $("erros");
 
-const erro = (quem, e) => { errosEl.textContent += `[${quem}] ${e && e.stack || e}\n`; console.error(quem, e); };
+const erro = (quem, e) => { if (errosEl) errosEl.textContent += `[${quem}] ${e && e.stack || e}\n`; console.error(quem, e); };
 window.addEventListener("error", e => erro("janela", e.error ?? e.message));
 window.addEventListener("unhandledrejection", e => erro("promessa", e.reason));
 
@@ -69,8 +69,8 @@ const larguraDe = seletor => Generators => Generators.observe(notificar => {
 });
 main.define("width", ["Generators"], larguraDe(".largura-ref"));
 
-// Barras, linhas e dispersão dividem a linha com a caixa de explicação: recebem a largura do cartão ao lado
-// (`larguraLado`) no lugar de `width`. Mapa e treemap, com a explicação abaixo, continuam com a largura total.
+// Os gráficos dividem o cartão com a explicação ao lado: recebem a largura da coluna do gráfico
+// (`larguraLado`) no lugar de `width`; o mapa (painel próprio) e o treemap (explicação abaixo) usam a largura total do cartão.
 // As legendas de cores que o notebook desenha no topo dos gráficos (dispersão e linhas divididas) saem do SVG:
 // elas passam a ser legendas em HTML, sempre abaixo do gráfico (ver "legendas de cores" mais adiante).
 main.redefine("desenharLegenda", [], () => () => {});
@@ -152,12 +152,8 @@ function desenharIndicadores(r) {
   // chip do cabeçalho
   const chip = $("chip-cenario");
   chip.classList.toggle("ativo", ativo);
-  const resumo = (ativo ? `Corte de ${corte.percentual}%: −${fmtBRL(reducao)}` : "Sem corte")
-    + (r.filtrosAtivos ? ` · ${r.filtrosAtivos} filtro${r.filtrosAtivos > 1 ? "s" : ""}` : "");
-  texto("chip-texto", resumo);
-  // resumo na barra do painel (visível mesmo com o painel recolhido)
-  texto("painel-resumo", resumo);
-  $("painel").classList.toggle("com-corte", ativo);
+  texto("chip-texto", (ativo ? `Corte de ${corte.percentual}%: −${fmtBRL(reducao)}` : "Sem corte")
+    + (r.filtrosAtivos ? ` · ${r.filtrosAtivos} filtro${r.filtrosAtivos > 1 ? "s" : ""}` : ""));
 
   // resumo da fonte
   texto("fonte-periodo", r.periodoBase);
@@ -225,194 +221,6 @@ function desenharLegendas({tipos, corTipo, opBarras, dividirLinhas, selecao, dad
   ]);
 }
 
-// ---------- cartões de explicação (barras, linhas e dispersão) ----------
-// O texto é gerado a partir dos mesmos dados e filtros que desenham cada gráfico, então acompanha o que está na tela.
-// Partes do texto: string = texto; {b: "..."} = negrito; {chip: "..."} = etiqueta (a métrica ativa).
-main.variable({
-  fulfilled: desenharExplicacoes,
-  rejected: e => erro("explicações", e)
-}).define("explicacoesPagina",
-  ["dados", "filtrar", "filtros", "anos", "opBarras", "dividirLinhas", "opScatter", "selecao", "cenarioCorte", "corte", "fmtBRL", "fmtInt", "d3", "unidadesUFC"],
-  (dados, filtrar, filtros, anos, opBarras, dividirLinhas, opScatter, selecao, cenarioCorte, corte, fmtBRL, fmtInt, d3, unidadesUFC) =>
-    ({dados, filtrar, filtros, anos, opBarras, dividirLinhas, opScatter, selecao, cenarioCorte, corte, fmtBRL, fmtInt, d3, unidadesUFC}));
-
-function noTexto(partes) {
-  return partes.flat(Infinity).map((p, i) => {
-    if (p == null || p === false) return document.createTextNode("");
-    if (typeof p !== "object") return document.createTextNode(i === 0 ? String(p).trimStart() : String(p));
-    const e = document.createElement(p.chip != null ? "span" : "strong");
-    if (p.chip != null) e.className = "expl-chip";
-    e.textContent = p.chip ?? p.b;
-    return e;
-  });
-}
-function escrever(id, chave, partes) {
-  document.querySelector(`#expl-${id} [data-expl="${chave}"]`).replaceChildren(...noTexto(partes));
-}
-const porcento = (v, total, casas = 0) => total > 0 ? `${(100 * v / total).toLocaleString("pt-BR", {maximumFractionDigits: casas})}%` : "—";
-const variacao = (de, para) => de > 0 ? `${para >= de ? "+" : "−"}${(100 * Math.abs(para - de) / de).toLocaleString("pt-BR", {maximumFractionDigits: 0})}%` : "";
-
-// frases curtas que se repetem nas notas metodológicas
-function notasComuns({rows, filtros, cenarioCorte, corte, fmtInt}, {valor = true} = {}) {
-  const semValor = valor ? rows.filter(d => d.preco == null).length : 0;
-  return [
-    semValor ? ` ${fmtInt(semValor)} de ${fmtInt(rows.length)} solicitações sem valor ficam fora das métricas em R$ (não contam como custo zero).` : "",
-    filtros.atipico ? " Pedido atípico excluído." : " Pedido atípico incluído.",
-    cenarioCorte.ativo ? ` Corte simulado de ${corte.percentual}% aplicado.` : ""
-  ];
-}
-
-function explicarBarras(c) {
-  const {dados, filtrar, opBarras, selecao, fmtBRL, fmtInt, d3} = c;
-  const {agrupar, medida, top} = opBarras;
-  const rows = filtrar(dados, {ignorarItem: !!(selecao.item && selecao.item.dim === agrupar)});
-  const chave = agrupar === "Solução" ? d => d.solucao : d => d.classe;
-  const peso = {"Pedidos": d => d.peso, "Itens": d => d.qtd, "Valor (R$)": d => d.preco ?? 0};
-  const fmt = {"Pedidos": fmtInt, "Itens": fmtInt, "Valor (R$)": fmtBRL};
-  const unidade = {"Pedidos": " pedidos", "Itens": " itens", "Valor (R$)": ""};
-  const ranking = m => d3.rollups(rows, v => d3.sum(v, peso[m]), chave).map(([nome, valor]) => ({nome, valor}))
-    .filter(d => d.valor > 0).sort((a, b) => d3.descending(a.valor, b.valor));
-
-  escrever("barras", "ler", [`Ordena as ${agrupar === "Solução" ? "soluções" : "classes"} da maior para a menor por `, {chip: medida}, `, mostrando as ${top} primeiras. `, {b: "Clique numa barra"}, " para filtrar os outros gráficos."]);
-
-  const ativa = ranking(medida), total = d3.sum(ativa, d => d.valor);
-  if (!ativa.length) {
-    escrever("barras", "interp", ["Nenhum pedido com os filtros atuais."]);
-  } else {
-    const [lider] = ativa, lp = ranking("Pedidos")[0], lv = ranking("Valor (R$)")[0];
-    escrever("barras", "interp", [
-      [{b: lider.nome}, ` lidera: ${fmt[medida](lider.valor)}${unidade[medida]} (${porcento(lider.valor, total)}). `],
-      lp && lv && lp.nome !== lv.nome
-        ? ["Frequência e impacto divergem: ", medida === "Pedidos" ? [`em valor, pesa mais `, {b: lv.nome}, ` (${fmtBRL(lv.valor)}).`]
-          : medida === "Valor (R$)" ? [`em pedidos, lidera `, {b: lp.nome}, ` (${fmtInt(lp.valor)}).`]
-          : [`${lp.nome} lidera em pedidos e `, {b: lv.nome}, ` em valor (${fmtBRL(lv.valor)}).`]]
-        : []
-    ]);
-  }
-  escrever("barras", "nota", [notasComuns({...c, rows})]);
-}
-
-function explicarLinhas(c) {
-  const {dados, filtrar, filtros, anos, dividirLinhas, fmtBRL, fmtInt, d3} = c;
-  const rows = filtrar(dados), anosV = anos.filter(a => filtros.anos.includes(a)).sort((x, y) => x - y);
-  const chave = dividirLinhas === "Tipo de unidade" ? d => d.tipo : dividirLinhas === "Grupo" ? d => d.grupo : () => "Total";
-
-  escrever("linhas", "ler", ["Mostra, por ano, o ", {b: "valor pedido"}, " e a ", {b: "quantidade de itens"}, ". ",
-    dividirLinhas === "Nenhum" ? "A linha soma todas as unidades." : `Uma linha por ${dividirLinhas === "Grupo" ? "grupo" : "tipo de unidade"}.`]);
-
-  const porAno = anosV.map(a => ({ano: a, valor: d3.sum(rows.filter(d => d.ano === a), d => d.preco ?? 0), itens: d3.sum(rows.filter(d => d.ano === a), d => d.qtd)}));
-  if (!rows.length || !porAno.length) {
-    escrever("linhas", "interp", ["Nenhum pedido com os filtros atuais."]);
-  } else {
-    const p0 = porAno[0], p1 = porAno.at(-1), partes = [];
-    if (porAno.length > 1) {
-      partes.push([{b: "Valor"}, `: ${fmtBRL(p0.valor)} (${p0.ano}) → ${fmtBRL(p1.valor)} (${p1.ano}), ${variacao(p0.valor, p1.valor)}. `, {b: "Itens"}, `: ${variacao(p0.itens, p1.itens)}. `]);
-      const gv = p0.valor > 0 ? p1.valor / p0.valor : null, gi = p0.itens > 0 ? p1.itens / p0.itens : null;
-      if (gv && gi && Math.abs(gv - gi) > 0.15) partes.push(gv > gi ? "O valor cresce mais que os itens: mix mais caro. " : "Os itens crescem mais que o valor: mix mais barato. ");
-    } else {
-      partes.push([`Em ${p0.ano}: ${fmtBRL(p0.valor)} em ${fmtInt(p0.itens)} itens. `]);
-    }
-    if (dividirLinhas !== "Nenhum") {
-      const por = d3.rollups(rows.filter(d => d.ano === p1.ano), v => d3.sum(v, d => d.preco ?? 0), chave).sort((x, y) => d3.descending(x[1], y[1]));
-      if (por.length && p1.valor > 0) partes.push([`Em ${p1.ano}, `, {b: por[0][0]}, ` = ${porcento(por[0][1], p1.valor)} do valor.`]);
-    }
-    escrever("linhas", "interp", partes);
-  }
-  escrever("linhas", "nota", [`Cada ponto soma o ano; os anos seguem o filtro do painel.`, notasComuns({...c, rows})]);
-}
-
-function explicarDispersao(c) {
-  const {dados, filtrar, opScatter, fmtBRL, fmtInt, d3} = c;
-  const rows = filtrar(dados, {ignorarUnidade: true});
-  const lista = d3.rollups(rows, v => ({
-    pedidos: d3.sum(v, d => d.peso), itens: d3.sum(v, d => d.qtd), valor: d3.sum(v, d => d.preco ?? 0),
-    itensComPreco: d3.sum(v.filter(d => d.preco != null), d => d.qtd), tipo: v[0].tipo
-  }), d => d.setor).map(([setor, a]) => ({setor, ...a, custo: a.itensComPreco ? a.valor / a.itensComPreco : null}));
-  const custoMedio = opScatter.y !== "Valor pedido total", campoY = custoMedio ? "custo" : "valor";
-  const pts = lista.filter(d => d.itens > 0 && d[campoY] > 0);
-
-  escrever("dispersao", "ler", ["Cada ponto é uma unidade: ", {b: "itens"}, " na horizontal e ", {chip: opScatter.y}, " na vertical. ",
-    {b: "Tamanho"}, " = pedidos; ", {b: "cor"}, " = tipo. ", {b: "Clique"}, " para selecionar."]);
-
-  if (!pts.length) {
-    escrever("dispersao", "interp", ["Nenhuma unidade com valor e itens nos filtros atuais."]);
-  } else {
-    const maisItens = d3.greatest(pts, d => d.itens), maisY = d3.greatest(pts, d => d[campoY]);
-    const totalValor = d3.sum(pts, d => d.valor), porTipo = d3.rollups(pts, v => d3.sum(v, d => d.valor), d => d.tipo).sort((x, y) => d3.descending(x[1], y[1]));
-    escrever("dispersao", "interp", [
-      maisItens.setor === maisY.setor
-        ? [{b: maisItens.setor}, ` lidera em itens (${fmtInt(maisItens.itens)}) e em ${custoMedio ? "custo médio" : "valor"} (${fmtBRL(maisY[campoY])}). `]
-        : [{b: maisItens.setor}, ` pede mais itens (${fmtInt(maisItens.itens)}); `, {b: maisY.setor}, ` tem ${custoMedio ? "o maior custo médio" : "o maior valor"} (${fmtBRL(maisY[campoY])}). `],
-      !custoMedio && porTipo.length ? [`${porTipo[0][0]}: ${porcento(porTipo[0][1], totalValor)} do valor.`] : []
-    ]);
-  }
-  const fora = lista.length - pts.length;
-  escrever("dispersao", "nota", [
-    `${fmtInt(pts.length)} de ${fmtInt(lista.length)} unidades no gráfico${fora ? " (as demais não têm valor ou itens)" : ""}.`,
-    custoMedio ? " Custo médio usa só itens com preço." : "",
-    notasComuns({...c, rows})
-  ]);
-}
-
-function explicarTreemap(c) {
-  const {dados, filtrar, filtros, anos, fmtInt, d3} = c;
-  const rows = filtrar(dados, {ignorarUnidade: true});
-  const porUnidade = d3.rollups(rows, v => d3.sum(v, d => d.qtd), d => d.setor).map(([setor, itens]) => ({setor, itens})).filter(d => d.itens > 0);
-  const sigla = new Map(rows.map(d => [d.setor, d.sigla]));
-  const total = d3.sum(porUnidade, d => d.itens);
-
-  escrever("treemap", "ler", ["Cada bloco é uma ", {b: "unidade"}, "; a ", {b: "área"}, " é proporcional aos itens solicitados e os blocos se agrupam por ", {b: "tipo de unidade"}, ". ", {b: "Clique"}, " em um bloco para selecioná-lo."]);
-
-  if (!porUnidade.length) {
-    escrever("treemap", "interp", ["Nenhum item com os filtros atuais."]);
-  } else {
-    const porTipo = d3.rollups(rows, v => d3.sum(v, d => d.qtd), d => d.tipo).sort((x, y) => d3.descending(x[1], y[1]));
-    const maior = d3.greatest(porUnidade, d => d.itens), anosV = anos.filter(a => filtros.anos.includes(a)).sort((x, y) => x - y);
-    const volume = a => d3.sum(rows.filter(d => d.ano === a), d => d.qtd), tiposItem = a => new Set(rows.filter(d => d.ano === a).map(d => d.solucao)).size;
-    const partes = [[{b: porTipo[0][0]}, `: ${porcento(porTipo[0][1], total)} dos itens. `, {b: sigla.get(maior.setor) ?? maior.setor}, ` é a maior unidade (${porcento(maior.itens, total)}). `]];
-    if (anosV.length > 1) {
-      const a0 = anosV[0], a1 = anosV.at(-1);
-      partes.push([{b: "Volume"}, `: ${fmtInt(volume(a0))} itens (${a0}) → ${fmtInt(volume(a1))} (${a1}). `, {b: "Diversidade"}, `: ${fmtInt(tiposItem(a0))} → ${fmtInt(tiposItem(a1))} tipos de item.`]);
-    }
-    escrever("treemap", "interp", partes);
-  }
-  escrever("treemap", "nota", [`${fmtInt(porUnidade.length)} unidades com itens nos filtros; as demais não aparecem. "Tipo de item" = solução pedida.`, notasComuns({...c, rows}, {valor: false})]);
-}
-
-function explicarMapa(c) {
-  const {dados, filtrar, unidadesUFC, fmtInt, d3} = c;
-  const itens = d3.rollup(filtrar(dados, {ignorarUnidade: true}), v => d3.sum(v, d => d.qtd), d => d.setor);
-  const tipoDe = new Map(dados.map(d => [d.setor, d.tipo]));
-  const locais = unidadesUFC.filter(x => x.municipio_id), semLocal = unidadesUFC.length - locais.length;
-  const porMun = d3.rollups(locais, us => ({unidades: us.length, itens: d3.sum(us, x => itens.get(x.nome) ?? 0)}), x => x.municipio)
-    .map(([nome, a]) => ({nome, ...a})).sort((x, y) => d3.descending(x.itens, y.itens));
-  const total = d3.sum(porMun, d => d.itens), fortaleza = porMun.find(m => m.nome === "Fortaleza");
-
-  escrever("mapa", "ler", ["Cada ", {b: "marcador"}, " é um município com campus ou unidade da UFC; o número é a quantidade de unidades. Quanto mais ", {b: "escuro o azul"}, ", mais itens solicitados. ", {b: "Clique em Fortaleza"}, " para ver os bairros."]);
-
-  if (!porMun.length || !total) {
-    escrever("mapa", "interp", ["Nenhum item com os filtros atuais."]);
-  } else {
-    const interior = porMun.filter(m => m.nome !== "Fortaleza"), lider = interior[0];
-    const tipos = d3.rollups(locais, v => v.length, x => tipoDe.get(x.nome) ?? "sem pedidos");
-    const n = nome => tipos.find(t => t[0] === nome)?.[1] ?? 0;
-    escrever("mapa", "interp", [
-      fortaleza ? [{b: "Fortaleza"}, ` concentra ${fmtInt(fortaleza.unidades)} das ${fmtInt(locais.length)} unidades e ${porcento(fortaleza.itens, total)} dos itens. `] : [],
-      interior.length ? [`O interior (${fmtInt(interior.length)} municípios) soma ${porcento(d3.sum(interior, m => m.itens), total)}; `, {b: lider.nome}, ` lidera, com ${fmtInt(lider.itens)} itens. `] : [],
-      `Por tipo: ${fmtInt(n("Unidade acadêmica"))} acadêmicas, ${fmtInt(n("Campus do interior"))} campi do interior e ${fmtInt(n("Unidade Administrativa"))} administrativas${n("sem pedidos") ? ` (${fmtInt(n("sem pedidos"))} sem pedidos na base)` : ""}.`
-    ]);
-  }
-  escrever("mapa", "nota", [`Os marcadores ficam no centro do município ou do bairro, não no endereço exato.${semLocal ? ` ${fmtInt(semLocal)} unidades sem local confirmado ficam fora do mapa.` : ""}`, notasComuns({...c, rows: []}, {valor: false})]);
-}
-
-function desenharExplicacoes(c) {
-  for (const f of [explicarBarras, explicarLinhas, explicarDispersao, explicarTreemap, explicarMapa]) {
-    try { f(c); } catch (e) { erro(f.name, e); }
-  }
-  const periodo = `PAC ${faixa([...c.filtros.anos].sort((x, y) => x - y))}`;
-  for (const el of document.querySelectorAll('[data-expl="periodo"]')) el.textContent = periodo;
-}
-
 // ---------- filtros: controles do notebook, chips dos filtros ativos e "Limpar filtros" ----------
 // Os controles continuam sendo as células do Observable (viewof filtros); aqui só se lê e se escreve neles,
 // disparando "input" como se a pessoa tivesse mexido, o que mantém o notebook inteiro sincronizado.
@@ -420,11 +228,11 @@ const disparar = el => el.dispatchEvent(new Event("input", {bubbles: true}));
 function controlesFiltros() {
   const form = destinos.get("viewof filtros");
   if (!form) return null;
-  const caixas = [...form.querySelectorAll("input[type=checkbox]")];
-  // as duas últimas caixas são os toggles (atípico, duplicata); as anteriores são os anos
-  const [atipico, duplicata] = caixas.slice(-2);
+  // anos: caixas do grupo de seleção múltipla; liga/desliga: o 1º é o pedido atípico, o 2º (se existir) as duplicatas
+  const anos = [...form.querySelectorAll('form[class*="-checkbox"] input[type=checkbox]')];
+  const [atipico, duplicata] = form.querySelectorAll('form[class*="-toggle"] input[type=checkbox]');
   const [tipo, unidade, grupo] = form.querySelectorAll("select");
-  return {form, anos: caixas.slice(0, -2), atipico, duplicata, tipo, unidade, grupo};
+  return {form, anos, atipico, duplicata, tipo, unidade, grupo};
 }
 const marcar = (el, valor) => { if (el && el.checked !== valor) { el.checked = valor; disparar(el); } };
 const zerar = sel => { if (sel && sel.selectedIndex !== 0) { sel.selectedIndex = 0; disparar(sel); } };
@@ -502,15 +310,9 @@ function prepararFiltros() {
 }
 (function esperar() { if (!prepararFiltros()) setTimeout(esperar, 200); })();
 
-// ---------- painel de controle: expande e recolhe ----------
-const painelToggle = $("painel-toggle"), painelCorpo = $("painel-corpo");
-function abrirPainel(abrir) {
-  painelToggle.setAttribute("aria-expanded", String(abrir));
-  painelCorpo.hidden = !abrir;
-}
-painelToggle.addEventListener("click", () => abrirPainel(painelToggle.getAttribute("aria-expanded") !== "true"));
-// o chip do cabeçalho e o item "Filtros e corte" do menu levam ao painel e já o abrem
-for (const a of document.querySelectorAll('a[href="#painel"]')) a.addEventListener("click", () => abrirPainel(true));
+// ---------- menu lateral: botão "Limpar filtros e corte" ----------
+// (abrir e fechar o menu fica em gaveta.js, que funciona mesmo antes de o notebook terminar de carregar)
+$("gaveta-limpar").addEventListener("click", () => { limparFiltros(); aplicarCorte(0); });
 
 // Botões de percentual pronto: movem o controle deslizante do notebook, como se a pessoa o arrastasse.
 function aplicarCorte(p) {
