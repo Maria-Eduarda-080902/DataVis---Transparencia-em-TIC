@@ -26,6 +26,13 @@ O site é estático e fica na raiz do repositório, que é o que o GitHub Pages 
 Todos os caminhos são relativos, então o site funciona tanto em `https://<usuario>.github.io/<repositorio>/`
 quanto em um domínio próprio ou numa pasta qualquer do servidor.
 
+## Design system
+
+A interface usa o [Padrão Digital de Governo](https://www.gov.br/ds/) (`@govbr-ds/core` 3.7.0), carregado por CDN em `index.html`
+(CSS dos componentes, fonte Rawline e ícones Font Awesome). Usamos os componentes só de CSS: `br-header`, `br-card`, `br-button`,
+`br-message`, `br-tag`, `br-footer` e `br-divider`. O que o DS não cobre (painel de filtros, controles do Observable Inputs, gráficos)
+fica em `assets/estilo.css`, usando os tokens do DS (`--blue-warm-vivid-70`, `--spacing-scale-*` etc.). O site precisa de internet para carregar esses arquivos.
+
 ## Publicar no GitHub Pages
 
 1. Envie o repositório para o GitHub (branch `main`).
