@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@govbr-ds/core@3.7.0/dist/core.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@observablehq/inspector@5.0.1/dist/inspector.css">
-<link rel="stylesheet" href="assets/estilo.css?v=15">
+<link rel="stylesheet" href="assets/estilo.css?v=21">
 </head>
 <body>
 
@@ -116,27 +116,14 @@
         <div class="hero-texto">
           <p class="sobretitulo">Governança e planejamento de TIC · UFC</p>
           <h1>Transparência de TIC</h1>
-          <p class="lead">
-        Painel público para acompanhamento dos pedidos de Tecnologia da Informação e Comunicação da UFC.
-        Explore os pedidos por solução e classe, a evolução ano a ano, o custo por unidade, a proporção entre
-        unidades e a distribuição geográfica pelos campi — e <strong>simule um corte orçamentário</strong> para
-        ver o efeito em todas as visualizações ao mesmo tempo.
-      </p>
         </div>
-        <aside class="br-card cartao-fonte">
-      <p class="rotulo-mono">Resumo da fonte</p>
-      <p>Pedidos de TIC das unidades da UFC consolidados a partir do levantamento geral de demandas
-        (<span id="fonte-periodo">—</span>).</p>
-      <dl>
-        <div><dt>Registros na base</dt><dd class="mono" id="fonte-registros">—</dd></div>
-        <div><dt>Dados</dt><dd class="mono"><a href="dados/pedidos_ufc_limpo.csv" download>CSV ↓</a></dd></div>
-        <div id="fonte-observable" hidden><dt>Notebook</dt><dd class="mono"><a target="_blank" rel="noopener">Observable ↗</a></dd></div>
-      </dl>
-    </aside>
+        <p class="lead">
+          <b>Painel diagnóstico para análise das demandas de Tecnologia da Informação e Comunicação. Explore os dados dos pedidos da Universidade Federal do Ceará por meio de visualizações interativas. Analise a distribuição das demandas entre as unidades, identifique as soluções mais requisitadas, acompanhe a evolução dos gastos e investigue o impacto das decisões orçamentárias, transformando dados em informações para apoiar a transparência e a tomada de decisão.</b>
+        </p>
       </div>
       <div class="kpis" aria-live="polite">
-      <article class="br-card kpi">
-        <h3>Orçamento TIC <span class="br-tag highlight kpi-tag" id="kpi-valor-tag" hidden>após corte</span></h3>
+      <article class="br-card kpi kpi-corte" id="kpi-valor-cartao">
+        <h3>Orçamento TIC</h3>
         <p class="kpi-valor" id="kpi-valor">—</p>
         <p class="kpi-sub" id="kpi-valor-sub">Valor pedido nos filtros atuais</p>
       </article>
@@ -171,7 +158,6 @@
             <p class="sobretitulo">Seção 02 // Mapa</p>
             <h2 id="t-mapa">Distribuição geográfica dos pedidos de TIC</h2>
           </div>
-          <a class="br-button secondary small link-observable" data-celula-link="mapaUFC" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
         <div class="br-message info pergunta" role="note">
           <div class="icon"><i class="fas fa-question-circle fa-lg" aria-hidden="true"></i></div>
@@ -197,7 +183,6 @@
             <p class="sobretitulo">Seção 03 // Gráfico de linhas</p>
             <h2 id="t-linhas">Variação financeira dos pedidos de TIC</h2>
           </div>
-          <a class="br-button secondary small link-observable" data-celula-link="graficoLinhas" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
         <div class="br-message info pergunta" role="note">
           <div class="icon"><i class="fas fa-question-circle fa-lg" aria-hidden="true"></i></div>
@@ -229,7 +214,6 @@
             <p class="sobretitulo">Seção 04 // Gráfico de barras</p>
             <h2 id="t-barras">Categorias com maior volume de solicitações</h2>
           </div>
-          <a class="br-button secondary small link-observable" data-celula-link="graficoBarras" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
         <div class="br-message info pergunta" role="note">
           <div class="icon"><i class="fas fa-question-circle fa-lg" aria-hidden="true"></i></div>
@@ -262,7 +246,6 @@
             <p class="sobretitulo">Seção 05 // Gráfico de dispersão</p>
             <h2 id="t-dispersao">Relação entre quantidade de itens solicitados e custo das demandas de TIC</h2>
           </div>
-          <a class="br-button secondary small link-observable" data-celula-link="graficoDispersao" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
         <div class="br-message info pergunta" role="note">
           <div class="icon"><i class="fas fa-question-circle fa-lg" aria-hidden="true"></i></div>
@@ -295,7 +278,6 @@
             <h2 id="t-treemap">Volume e diversidade dos itens solicitados ao longo dos anos</h2>
           </div>
           <span class="br-tag selo">Área = itens solicitados</span>
-          <a class="br-button secondary small link-observable" data-celula-link="graficoTreemap" hidden target="_blank" rel="noopener">Abrir no Observable ↗</a>
         </div>
         <div class="br-message info pergunta" role="note">
           <div class="icon"><i class="fas fa-question-circle fa-lg" aria-hidden="true"></i></div>
@@ -309,7 +291,7 @@
           <ul class="legenda-cores" id="legenda-treemap" aria-label="Legenda de cores" hidden></ul>
           <aside class="explicacao explicacao-base" id="expl-treemap" aria-label="Explicação do gráfico">
             <h3 class="expl-titulo">Explicação do gráfico</h3>
-            <p class="expl-lead">O treemap apresenta a composição das solicitações de TIC ao longo dos anos, agrupando os itens por tipo e permitindo visualizar quais categorias concentram o maior volume de solicitações. A representação facilita a comparação da participação de cada tipo de item no total de demandas, evidenciando mudanças na composição e na diversidade das solicitações entre os períodos analisados.</p>
+            <p class="expl-lead">O treemap apresenta a distribuição do volume de itens solicitados por unidade da UFC ao longo dos anos, permitindo visualizar quais unidades concentram a maior quantidade de solicitações. A representação facilita a comparação da participação de cada unidade no total de demandas, evidenciando diferenças no volume de solicitações e mudanças na distribuição das demandas de TIC entre as unidades nos períodos analisados.</p>
           </aside>
         </div>
     </div>
@@ -321,7 +303,6 @@
     <div class="info">
       <div class="text-down-01 text-medium pb-3 rodape-interno">
         <span>Transparência de TIC · Universidade Federal do Ceará</span>
-        <span class="estado" id="estado">carregando…</span>
       </div>
     </div>
   </div>
@@ -329,6 +310,6 @@
 
 <script src="assets/gaveta.js?v=3" defer></script>
   <script src="assets/ajuste-tela.js?v=4" defer></script>
-<script type="module" src="assets/app.js?v=7"></script>
+<script type="module" src="assets/app.js?v=19"></script>
 </body>
 </html>

@@ -16,24 +16,19 @@ const erro = (quem, e) => { if (errosEl) errosEl.textContent += `[${quem}] ${e &
 window.addEventListener("error", e => erro("janela", e.error ?? e.message));
 window.addEventListener("unhandledrejection", e => erro("promessa", e.reason));
 
-// ---------- links para o Observable ----------
+// ---------- endereço do notebook ----------
 const slug = CONFIG.notebook.trim().replace(/^https?:\/\/observablehq\.com\//, "").replace(/^\/+/, "");
-if (slug) {
-  const base = `https://observablehq.com/${slug}`;
-  for (const a of document.querySelectorAll("[data-celula-link]")) { a.href = `${base}#${a.dataset.celulaLink}`; a.hidden = false; }
-  $("fonte-observable").hidden = false;
-  $("fonte-observable").querySelector("a").href = base;
-}
 
 // ---------- carrega o notebook ----------
 const urlNotebook = CONFIG.carregarDoObservable && slug
   ? `https://api.observablehq.com/${slug}.js?v=4`
-  : new URL("../observable/notebook.js", import.meta.url).href;
+  : new URL("../observable/notebook.js?v=12", import.meta.url).href;
 const {default: define} = await import(urlNotebook);
 
 const destinos = new Map([...document.querySelectorAll("[data-celula]")].map(el => [el.dataset.celula, el]));
 const estados = new Map();
 const relatar = () => {
+  if (!estadoEl) return;
   const v = [...estados.values()], n = k => v.filter(x => x === k).length;
   estadoEl.textContent = `${v.length} células · ${n("ok")} ok` + (n("pendente") ? ` · ${n("pendente")} carregando` : "") + (n("erro") ? ` · ${n("erro")} com erro` : "");
   estadoEl.classList.toggle("erro", n("erro") > 0);
@@ -41,7 +36,24 @@ const relatar = () => {
 
 let anonimas = 0;
 const runtime = new Runtime();
-const main = runtime.module(define, nome => {
+
+// Anexos do notebook: se o notebook publicado não trouxer algum arquivo (o Observable só exporta os anexos
+// que já estavam salvos na versão publicada), usa a cópia que está neste repositório.
+const ANEXOS_LOCAIS = new Map([
+  ["pedidos_ufc_limpo.csv", {url: new URL("../dados/pedidos_ufc_limpo.csv", import.meta.url).href, mimeType: "text/csv"}],
+  ["geojs-23-mun.json", {url: new URL("../geojsons/geojs-23-mun.json", import.meta.url).href, mimeType: "application/json"}],
+  ["bairros.geojson", {url: new URL("../geojsons/bairros.geojson", import.meta.url).href, mimeType: "application/geo+json"}],
+  ["unidades_ufc.json", {url: new URL("../geojsons/unidades_ufc.json", import.meta.url).href, mimeType: "application/json"}]
+]);
+const defineComAnexos = (rt, observer) => define(new Proxy(rt, {
+  get(alvo, prop) {
+    if (prop === "fileAttachments") return resolver => alvo.fileAttachments(nome => resolver(nome) ?? ANEXOS_LOCAIS.get(nome));
+    const v = alvo[prop];
+    return typeof v === "function" ? v.bind(alvo) : v;
+  }
+}), observer);
+
+const main = runtime.module(defineComAnexos, nome => {
   const chave = nome ?? ANONIMAS[anonimas++] ?? "(sem nome)";
   const alvo = destinos.get(chave);
   const insp = alvo ? new Inspector(alvo) : null;
@@ -117,7 +129,7 @@ function desenharIndicadores(r) {
   const texto = (id, t) => { $(id).textContent = t; };
 
   texto("kpi-valor", fmtBRL(depois.valor));
-  $("kpi-valor-tag").hidden = !ativo;
+  $("kpi-valor-cartao").classList.toggle("ativo", ativo);
   texto("kpi-valor-sub", ativo ? `Antes do corte: ${fmtBRL(antes.valor)}` : "Valor pedido nos filtros atuais");
 
   texto("kpi-unidades", `${fmtInt(r.unidades)} ${r.unidades === 1 ? "unidade" : "unidades"}`);
@@ -156,21 +168,19 @@ function desenharIndicadores(r) {
     + (r.filtrosAtivos ? ` · ${r.filtrosAtivos} filtro${r.filtrosAtivos > 1 ? "s" : ""}` : ""));
 
   // resumo da fonte
-  texto("fonte-periodo", r.periodoBase);
-  texto("fonte-registros", fmtInt(r.totalRegistros));
 }
 
 // ---------- legendas de cores ----------
 // Todas as legendas ficam abaixo do gráfico, em HTML (o notebook não desenha mais legendas no topo do SVG).
 // O mapa mantém a escala de cores que ele já desenha embaixo do mapa.
 // As cores dos tipos de unidade vêm do próprio notebook (corTipo), então nunca saem de sincronia.
-const COR_BARRAS = "#0072B2", COR_LINHA_TOTAL = "#0072B2";   // fixas no código dos gráficos do notebook
+const COR_BARRAS = "#0072B2", COR_LINHA_TOTAL = "#0072B2", COR_CORTE = "#E52207";   // fixas no código dos gráficos do notebook
 
 main.variable({
   fulfilled: desenharLegendas,
   rejected: e => erro("legendas", e)
-}).define("legendasPagina", ["tipos", "corTipo", "opBarras", "dividirLinhas", "selecao", "dados", "filtrar", "d3"],
-  (tipos, corTipo, opBarras, dividirLinhas, selecao, dados, filtrar, d3) => ({tipos, corTipo, opBarras, dividirLinhas, selecao, dados, filtrar, d3}));
+}).define("legendasPagina", ["tipos", "corTipo", "opBarras", "dividirLinhas", "selecao", "dados", "filtrar", "d3", "corte"],
+  (tipos, corTipo, opBarras, dividirLinhas, selecao, dados, filtrar, d3, corte) => ({tipos, corTipo, opBarras, dividirLinhas, selecao, dados, filtrar, d3, corte}));
 
 function itemLegenda(marca, rotulo) {
   const li = document.createElement("li");
@@ -188,12 +198,15 @@ function preencherLegenda(id, itens) {
   ul.hidden = !itens.length;
 }
 
-function desenharLegendas({tipos, corTipo, opBarras, dividirLinhas, selecao, dados, filtrar, d3}) {
+function desenharLegendas({tipos, corTipo, opBarras, dividirLinhas, selecao, dados, filtrar, d3, corte}) {
   const foraDaSelecao = ["Esmaecido: fora da seleção atual"];
   const medida = {"Pedidos": "número de pedidos", "Itens": "quantidade de itens", "Valor (R$)": "valor em reais"}[opBarras.medida] ?? opBarras.medida;
 
   preencherLegenda("legenda-barras", [
-    [{classe: "quadrado", "--cor": COR_BARRAS}, `Cada barra: ${opBarras.agrupar === "Classe" ? "uma classe" : "uma solução"}, com comprimento = ${medida}`],
+    corte.percentual > 0
+      ? [{classe: "quadrado", "--cor": COR_BARRAS}, `Atendido (a barra inteira é o total filtrado, em ${medida}, antes do corte)`]
+      : [{classe: "quadrado", "--cor": COR_BARRAS}, `Cada barra: ${opBarras.agrupar === "Classe" ? "uma classe" : "uma solução"}, com comprimento = ${medida}`],
+    ...(corte.percentual > 0 ? [[{classe: "quadrado", "--cor": COR_CORTE}, "Parcela cortada"]] : []),
     ...(selecao.item ? [[{classe: "quadrado", "--cor": COR_BARRAS, opacity: ".4"}, ...foraDaSelecao]] : [])
   ]);
 
@@ -312,7 +325,7 @@ function prepararFiltros() {
 
 // ---------- menu lateral: botão "Limpar filtros e corte" ----------
 // (abrir e fechar o menu fica em gaveta.js, que funciona mesmo antes de o notebook terminar de carregar)
-$("gaveta-limpar").addEventListener("click", () => { limparFiltros(); aplicarCorte(0); });
+$("gaveta-limpar")?.addEventListener("click", () => { limparFiltros(); aplicarCorte(0); });
 
 // Botões de percentual pronto: movem o controle deslizante do notebook, como se a pessoa o arrastasse.
 function aplicarCorte(p) {

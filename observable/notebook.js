@@ -205,12 +205,12 @@ mudanca => {
 )}
 
 function _filtrar(passaFiltros,cenarioCorte,selecao){return(
-(rows, {ignorarUnidade = false, ignorarItem = false} = {}) => {
+(rows, {ignorarUnidade = false, ignorarItem = false, ignorarCorte = false} = {}) => {
   const {ativo, fator} = cenarioCorte;
   const ok = rows.filter(d => passaFiltros(d)
     && (ignorarUnidade || !selecao.unidade || d.setor === selecao.unidade)
     && (ignorarItem || !selecao.item || (selecao.item.dim === "Solução" ? d.solucao : d.classe) === selecao.item.nome));
-  if (!ativo) return ok;
+  if (!ativo || ignorarCorte) return ok;
   // aplica o corte simulado: pedidos cortados por inteiro saem; os demais têm valor, itens e peso (contagem de pedidos) reduzidos
   return ok.flatMap(d => {
     const f = fator.get(d) ?? 1;
@@ -238,32 +238,44 @@ Inputs.form({
 })
 )}
 
-function _graficoBarras(opBarras,filtrar,dados,selecao,fmtBRL,fmtInt,d3,width,atualizarSelecao,cortar)
+function _graficoBarras(opBarras,filtrar,dados,selecao,fmtBRL,fmtInt,d3,width,atualizarSelecao,cortar,alturaGrafico,html)
 {
   const {agrupar, medida, top} = opBarras;
-  const rows = filtrar(dados, {ignorarItem: !!(selecao.item && selecao.item.dim === agrupar)});
+  const COR_ATENDIDO = "#0072B2", COR_CORTE = "#E52207";
+  const opcoes = {ignorarItem: !!(selecao.item && selecao.item.dim === agrupar)};
+  // Com o corte simulado, o eixo não muda: cada barra tem o tamanho do total filtrado (sem corte) e mostra,
+  // dentro dele, a parte atendida (azul) e a parcela cortada (laranja).
+  const comCorte = filtrar(dados, opcoes);
+  const semCorte = filtrar(dados, {...opcoes, ignorarCorte: true});
   const chave = agrupar === "Solução" ? d => d.solucao : d => d.classe;
   const peso = medida === "Pedidos" ? d => d.peso : medida === "Itens" ? d => d.qtd : d => d.preco ?? 0;
   const fmt = medida === "Valor (R$)" ? fmtBRL : fmtInt;
-  const lista = d3.rollups(rows, v => d3.sum(v, peso), chave)
-    .map(([nome, valor]) => ({nome, valor}))
-    .filter(d => d.valor > 0)
-    .sort((a, b) => d3.descending(a.valor, b.valor))
+  const atendidoDe = d3.rollup(comCorte, v => d3.sum(v, peso), chave);
+  const lista = d3.rollups(semCorte, v => d3.sum(v, peso), chave)
+    .map(([nome, total]) => {
+      const atendido = Math.min(total, atendidoDe.get(nome) ?? 0);
+      return {nome, total, atendido, cortado: total - atendido};
+    })
+    .filter(d => d.total > 0)
+    .sort((a, b) => d3.descending(a.total, b.total))
     .slice(0, top);
+  const haCorte = lista.some(d => d.cortado > 1e-9);
 
-  const w = width, linha = 28;
+  const w = width;
   const m = {t: 8, r: 84, b: 26, l: Math.min(280, Math.round(w * 0.42))};
-  const h = Math.max(1, lista.length) * linha + m.t + m.b;
+  const h = Math.max(alturaGrafico, Math.max(1, lista.length) * 18 + m.t + m.b);   // mesma altura dos outros gráficos; as barras se distribuem nela
+  const raiz = html`<div style="position:relative"></div>`;
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, w, h]).attr("width", w).attr("height", h)
-    .style("max-width", "100%").style("font", "12px system-ui, sans-serif");
+    .style("max-width", "100%").style("font", "12px system-ui, sans-serif").style("display", "block");
+  raiz.append(svg.node());
 
   if (!lista.length) {
     svg.append("text").attr("x", 10).attr("y", 30).attr("fill", "currentColor").text("Nenhum pedido com os filtros atuais.");
-    return svg.node();
+    return raiz;
   }
 
-  const x = d3.scaleLinear([0, d3.max(lista, d => d.valor)], [m.l, w - m.r]);
+  const x = d3.scaleLinear([0, d3.max(lista, d => d.total)], [m.l, w - m.r]);
   const y = d3.scaleBand(lista.map(d => d.nome), [m.t, h - m.b]).padding(0.25);
   const sel = selecao.item && selecao.item.dim === agrupar ? selecao.item.nome : null;
 
@@ -276,35 +288,79 @@ function _graficoBarras(opBarras,filtrar,dados,selecao,fmtBRL,fmtInt,d3,width,at
       g.selectAll("text").attr("fill", "currentColor").attr("fill-opacity", 0.7);
     });
 
+  const tip = document.createElement("div");
+  tip.style.cssText = "position:absolute;pointer-events:none;display:none;z-index:5;background:rgba(20,24,30,.94);color:#fff;border-radius:8px;padding:8px 12px;font:12px/1.5 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+  raiz.append(tip);
+  const linhaTip = (rotulo, valor, cor) => {
+    const l = document.createElement("div");
+    l.append(rotulo + ": ");
+    const b = document.createElement("b"); b.textContent = valor; if (cor) b.style.color = cor;
+    l.append(b);
+    return l;
+  };
+  const mostrar = (e, d) => {
+    tip.replaceChildren();
+    const t = document.createElement("div");
+    t.style.cssText = "font-weight:700;color:#9cc9ff;margin-bottom:2px";
+    t.textContent = d.nome;
+    tip.append(t, linhaTip("Total filtrado", fmt(d.total)));
+    if (haCorte) {
+      tip.append(linhaTip("Atendido", fmt(d.atendido), "#9cc9ff"),
+        linhaTip(`Cortado (${Math.round(100 * d.cortado / d.total)}%)`, fmt(d.cortado), "#FF8A7A"));
+    }
+    tip.style.display = "block";
+    const [px, py] = d3.pointer(e, raiz);
+    tip.style.left = (px + 14) + "px";
+    tip.style.top = (py + 14) + "px";
+  };
+
   const barras = svg.append("g").selectAll("g").data(lista).join("g")
     .style("cursor", "pointer")
     .attr("opacity", d => sel && d.nome !== sel ? 0.4 : 1)
-    .on("click", (e, d) => atualizarSelecao({item: sel === d.nome ? null : {dim: agrupar, nome: d.nome}}));
+    .on("click", (e, d) => atualizarSelecao({item: sel === d.nome ? null : {dim: agrupar, nome: d.nome}}))
+    .on("mousemove", mostrar)
+    .on("mouseleave", () => { tip.style.display = "none"; });
 
   barras.append("rect")
     .attr("x", m.l).attr("y", d => y(d.nome))
-    .attr("width", d => Math.max(1, x(d.valor) - m.l)).attr("height", y.bandwidth())
-    .attr("rx", 3).attr("fill", "#0072B2");
+    .attr("width", d => Math.max(d.atendido > 0 ? 1 : 0, x(d.atendido) - m.l)).attr("height", y.bandwidth())
+    .attr("rx", 3).attr("fill", COR_ATENDIDO);
+  barras.filter(d => d.cortado > 1e-9).append("rect")
+    .attr("x", d => x(d.atendido)).attr("y", d => y(d.nome))
+    .attr("width", d => Math.max(1, x(d.total) - x(d.atendido))).attr("height", y.bandwidth())
+    .attr("rx", 3).attr("fill", COR_CORTE);
   barras.append("text")
     .attr("x", m.l - 8).attr("y", d => y(d.nome) + y.bandwidth() / 2).attr("dy", "0.35em")
     .attr("text-anchor", "end").attr("fill", "currentColor")
     .attr("font-weight", d => d.nome === sel ? 700 : 400)
     .text(d => cortar(d.nome, Math.floor(m.l / 6.4)));
   barras.append("text")
-    .attr("x", d => x(d.valor) + 6).attr("y", d => y(d.nome) + y.bandwidth() / 2).attr("dy", "0.35em")
+    .attr("x", d => x(d.total) + 6).attr("y", d => y(d.nome) + y.bandwidth() / 2).attr("dy", "0.35em")
     .attr("fill", "currentColor").attr("fill-opacity", 0.8).attr("font-weight", 600)
-    .text(d => fmt(d.valor));
-  barras.append("title").text(d => `${d.nome}\n${medida}: ${fmt(d.valor)}`);
+    .text(d => fmt(d.total));
 
-  return svg.node();
+  return raiz;
 }
 
+
+// Altura comum dos gráficos de barras, linhas e dispersão: 480 px, menos quando a tela é baixa, para a seção caber na janela.
+function _alturaGrafico(Generators){return(
+Generators.observe(notificar => {
+  const medir = () => {
+    const h = typeof innerHeight === "number" ? innerHeight : 1080;
+    notificar(Math.round(Math.max(280, Math.min(480, h - (h <= 820 ? 440 : 503)))));
+  };
+  medir();
+  addEventListener("resize", medir);
+  return () => removeEventListener("resize", medir);
+})
+)}
 
 function _dividirLinhas(Inputs){return(
 Inputs.radio(["Nenhum", "Tipo de unidade", "Grupo"], {label: "Dividir as linhas por", value: "Nenhum"})
 )}
 
-function _graficoLinhas(filtrar,dados,anos,filtros,dividirLinhas,d3,corTipo,fmtBRL,fmtInt,width,desenharLegenda)
+function _graficoLinhas(filtrar,dados,anos,filtros,dividirLinhas,d3,corTipo,fmtBRL,fmtInt,width,desenharLegenda,alturaGrafico)
 {
   const rows = filtrar(dados);
   const anosV = anos.filter(a => filtros.anos.includes(a));
@@ -318,8 +374,9 @@ function _graficoLinhas(filtrar,dados,anos,filtros,dividirLinhas,d3,corTipo,fmtB
     {titulo: "Itens solicitados (quantidade)", valor: d => d.qtd, fmt: fmtInt}
   ];
 
-  const w = width, ph = 150, gap = 56;
+  const w = width, gap = 56;
   const m = {t: 40, r: 24, b: 30, l: 78};
+  const ph = Math.max(70, Math.round((alturaGrafico - m.t - m.b - (paineis.length - 1) * gap) / paineis.length));   // altura total = a dos outros gráficos
   const h = m.t + paineis.length * ph + (paineis.length - 1) * gap + m.b;
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, w, h]).attr("width", w).attr("height", h)
@@ -372,7 +429,7 @@ Inputs.form({
 })
 )}
 
-function _graficoDispersao(filtrar,dados,d3,opScatter,width,desenharLegenda,tipos,corTipo,fmtBRL,fmtInt,selecao,atualizarSelecao,html)
+function _graficoDispersao(filtrar,dados,d3,opScatter,width,desenharLegenda,tipos,corTipo,fmtBRL,fmtInt,selecao,atualizarSelecao,html,alturaGrafico)
 {
   const rows = filtrar(dados, {ignorarUnidade: true});
   const lista = d3.rollups(rows, v => ({
@@ -388,7 +445,7 @@ function _graficoDispersao(filtrar,dados,d3,opScatter,width,desenharLegenda,tipo
   const log = opScatter.escala === "Logarítmica";
   const pts = lista.filter(d => d.itens > 0 && d[campoY] > 0);
 
-  const w = width, h = 480, m = {t: 40, r: 36, b: 52, l: 84};
+  const w = width, h = alturaGrafico, m = {t: 40, r: 36, b: 52, l: 84};
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, w, h]).attr("width", w).attr("height", h)
     .style("max-width", "100%").style("font", "12px system-ui, sans-serif");
@@ -1083,13 +1140,14 @@ export default function define(runtime, observer) {
   main.variable(observer("desenharLegenda")).define("desenharLegenda", _desenharLegenda);
   main.variable(observer("viewof opBarras")).define("viewof opBarras", ["Inputs"], _opBarras);
   main.variable(observer("opBarras")).define("opBarras", ["Generators", "viewof opBarras"], (G, _) => G.input(_));
-  main.variable(observer("graficoBarras")).define("graficoBarras", ["opBarras","filtrar","dados","selecao","fmtBRL","fmtInt","d3","width","atualizarSelecao","cortar"], _graficoBarras);
+  main.variable(observer("graficoBarras")).define("graficoBarras", ["opBarras","filtrar","dados","selecao","fmtBRL","fmtInt","d3","width","atualizarSelecao","cortar","alturaGrafico","html"], _graficoBarras);
   main.variable(observer("viewof dividirLinhas")).define("viewof dividirLinhas", ["Inputs"], _dividirLinhas);
+  main.variable(observer("alturaGrafico")).define("alturaGrafico", ["Generators"], _alturaGrafico);
   main.variable(observer("dividirLinhas")).define("dividirLinhas", ["Generators", "viewof dividirLinhas"], (G, _) => G.input(_));
-  main.variable(observer("graficoLinhas")).define("graficoLinhas", ["filtrar","dados","anos","filtros","dividirLinhas","d3","corTipo","fmtBRL","fmtInt","width","desenharLegenda"], _graficoLinhas);
+  main.variable(observer("graficoLinhas")).define("graficoLinhas", ["filtrar","dados","anos","filtros","dividirLinhas","d3","corTipo","fmtBRL","fmtInt","width","desenharLegenda","alturaGrafico"], _graficoLinhas);
   main.variable(observer("viewof opScatter")).define("viewof opScatter", ["Inputs","unidades"], _opScatter);
   main.variable(observer("opScatter")).define("opScatter", ["Generators", "viewof opScatter"], (G, _) => G.input(_));
-  main.variable(observer("graficoDispersao")).define("graficoDispersao", ["filtrar","dados","d3","opScatter","width","desenharLegenda","tipos","corTipo","fmtBRL","fmtInt","selecao","atualizarSelecao","html"], _graficoDispersao);
+  main.variable(observer("graficoDispersao")).define("graficoDispersao", ["filtrar","dados","d3","opScatter","width","desenharLegenda","tipos","corTipo","fmtBRL","fmtInt","selecao","atualizarSelecao","html","alturaGrafico"], _graficoDispersao);
   main.variable(observer("graficoTreemap")).define("graficoTreemap", ["filtrar","dados","tipos","corTipo","d3","width","fmtInt","selecao","atualizarSelecao","cortar","html"], _graficoTreemap);
   main.variable(observer()).define(["md"], _tituloMapa);
   main.variable().define("geoMunicipios", ["FileAttachment"], _geoMunicipios);
