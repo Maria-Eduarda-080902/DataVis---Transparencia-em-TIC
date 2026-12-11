@@ -1,57 +1,22 @@
 # Transparência de TIC · UFC
 
-Painel público com as visualizações do notebook do Observable sobre os pedidos de TIC da UFC:
-barras, linhas, dispersão, treemap e mapa, além de filtros e de uma simulação de corte orçamentário que valem para a página inteira.
+Painel público sobre os pedidos de Tecnologia da Informação e Comunicação (TIC) das unidades da Universidade Federal do Ceará (2022–2026).
+Reúne mapa, gráficos de linhas, barras, dispersão e treemap, com filtros e uma simulação de corte orçamentário que atualiza todas as visualizações ao mesmo tempo.
 
-A página embute o notebook com o runtime oficial do Observable (`@observablehq/runtime`). Todas as células rodam
-juntas, então mexer em um filtro ou no corte atualiza todos os gráficos ao mesmo tempo.
+## Acesso
 
-## Estrutura
+- **Site (GitHub Pages):** https://maria-eduarda-080902.github.io/DataVis---Transparencia-em-TIC/
+  Se o endereço não abrir, ative em *Settings → Pages → Deploy from a branch → `main` / `(root)`*.
+- **Notebook no Observable:** https://observablehq.com/d/9ed12c9a79cfe86b
 
-O site é estático e fica na raiz do repositório, que é o que o GitHub Pages publica.
-
-```
-.
-├── index.html              página (seções, textos e onde cada célula aparece: data-celula="...")
-├── .nojekyll               diz ao GitHub Pages para servir os arquivos como estão (sem Jekyll)
-├── assets/
-│   ├── config.js           endereço do notebook no Observable (notebook que a página carrega e link da fonte)
-│   ├── app.js              carrega o notebook, indicadores, filtros ativos, legendas e explicações
-│   └── estilo.css
-├── observable/notebook.js  cópia do notebook exportado
-├── dados/                  CSV de pedidos
-└── geojsons/               mapas
-```
-
-Todos os caminhos são relativos, então o site funciona tanto em `https://<usuario>.github.io/<repositorio>/`
-quanto em um domínio próprio ou numa pasta qualquer do servidor.
-
-## Design system
-
-A interface usa o [Padrão Digital de Governo](https://www.gov.br/ds/) (`@govbr-ds/core` 3.7.0).
-## Ligar ao notebook do Observable
-
-Em `assets/config.js`, preencha `notebook` com o endereço do notebook (por exemplo `"@usuario/transparencia-de-tic"`
-ou `"d/1a2b3c4d5e6f7a8b"`). 
-Com `carregarDoObservable: true`, a página carrega o notebook direto do Observable em vez da cópia local.
-
-## Atualizar depois de mudar o notebook ou os dados
-
-Substitua os arquivos correspondentes e faça o commit:
-
-| O que mudou | Arquivo a substituir |
-|---|---|
-| Notebook exportado do Observable | `observable/notebook.js` |
-| Base de pedidos | `dados/pedidos_ufc_limpo.csv` |
-| Mapas | `geojsons/` |
-
-## Testar localmente
+## Rodar localmente
 
 Na raiz do repositório:
 
 ```
-python3 -m http.server 8000      # depois abra http://localhost:8000/
+python3 -m http.server 8000
 ```
 
-É preciso um servidor (não basta abrir o `index.html`), porque a página carrega módulos e arquivos de dados.
-Dica: `?corte=25` no endereço abre a página já com um corte simulado de 25% (bom para compartilhar um cenário).
+Abra http://localhost:8000/. É preciso um servidor, pois abrir o `index.html` direto não carrega os módulos e os dados.
+
+Por padrão a página carrega o notebook do Observable. Para usar a cópia local (`observable/notebook.js`), defina `carregarDoObservable: false` em `assets/config.js`.
